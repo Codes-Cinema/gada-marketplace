@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingBag, MapPin, User, LogOut, Package, Wallet, ChevronDown, Sparkles, LogIn } from 'lucide-react';
+import { ShoppingBag, MapPin, User, LogOut, Package, ChevronDown, Sparkles, LogIn } from 'lucide-react';
 
 export default function Navbar({
   activeTab,
@@ -76,17 +76,6 @@ export default function Navbar({
           {currentUser ? (
             <div style={{ position: 'relative' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {/* Wallet Pill */}
-                <button
-                  className="icon-btn"
-                  style={{ width: 'auto', padding: '0 12px', borderRadius: '20px', gap: '6px', fontSize: '13px', fontWeight: '700' }}
-                  onClick={() => setActiveTab('profile')}
-                  title="Wallet Balance"
-                >
-                  <span>💳</span>
-                  <span>₦{(currentUser.walletBalance || 0).toLocaleString()}</span>
-                </button>
-
                 {/* Profile Pill Button */}
                 <button
                   onClick={() => setShowUserDropdown(!showUserDropdown)}
