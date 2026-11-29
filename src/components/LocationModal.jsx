@@ -34,7 +34,7 @@ export default function LocationModal({
     try {
       const detected = await locationService.detectGPSLocation();
       setActiveCoords({ lat: detected.lat, lng: detected.lng });
-      onSelectLocation(detected, `Accurate location detected via Google Maps & GPS: ${detected.name}`);
+      onSelectLocation(detected, `Accurate location detected via GPS: ${detected.name}`);
       onClose();
     } catch (err) {
       setGpsError(err.message || 'Please allow location permission in your browser to detect your coordinates.');
@@ -46,7 +46,7 @@ export default function LocationModal({
   const handlePickLocation = (loc) => {
     locationService.setCurrentLocation(loc);
     setActiveCoords({ lat: loc.lat, lng: loc.lng });
-    onSelectLocation(loc, `Location set to ${loc.name}! Items re-sorted by Google Maps distance.`);
+    onSelectLocation(loc, `Location set to ${loc.name}! Items re-sorted by distance.`);
     onClose();
   };
 
@@ -99,13 +99,13 @@ export default function LocationModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <Compass size={20} color="#FFA000" />
             <span style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#FFA000' }}>
-              Google Maps Location Services
+              Precision Location Services
             </span>
           </div>
 
           <h3 style={{ fontSize: '20px', fontWeight: '800' }}>Accurate Delivery Location</h3>
           <p style={{ fontSize: '13px', color: '#BFDBFE', marginTop: '2px' }}>
-            We use real-time Google Maps coordinates to match items and store hubs in your exact area.
+            We use your real-time GPS coordinates to match items and merchants in your exact area.
           </p>
 
           {/* GPS Button */}
@@ -131,14 +131,14 @@ export default function LocationModal({
             }}
           >
             <Navigation size={16} color="#0B4FD8" />
-            <span>{isDetectingGPS ? 'Pinpointing exact location on Google Maps...' : '🎯 Auto-Detect My Location with Google Maps & GPS'}</span>
+            <span>{isDetectingGPS ? 'Pinpointing your exact location...' : '🎯 Auto-Detect My Location'}</span>
           </button>
         </div>
 
         {/* Live Google Map Preview */}
         <div style={{ position: 'relative', height: '170px', background: '#E2E8F0', borderBottom: '1px solid #CBD5E1' }}>
           <iframe
-            title="Google Maps Location Preview"
+            title="Location preview"
             src={googleMapUrl}
             width="100%"
             height="100%"

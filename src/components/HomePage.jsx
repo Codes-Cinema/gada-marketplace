@@ -24,6 +24,7 @@ export default function HomePage({
   onSelectItem,
   onSelectVendor,
   onNavigateToMarketRun,
+  onNavigateToLogistics,
   onAddToCart,
   currentLocation,
   onSelectLocation,
@@ -163,7 +164,12 @@ export default function HomePage({
           {PROMO_BANNERS.map(b => (
             <div
               key={b.id}
+              onClick={() => b.route === 'logistics' && onNavigateToLogistics?.()}
+              role={b.route ? 'button' : undefined}
+              tabIndex={b.route ? 0 : undefined}
+              onKeyDown={(e) => { if (b.route && (e.key === 'Enter' || e.key === ' ')) onNavigateToLogistics?.(); }}
               style={{
+                cursor: b.route ? 'pointer' : 'default',
                 borderRadius: '24px',
                 background: b.bgGradient,
                 padding: '24px 28px',
@@ -192,6 +198,11 @@ export default function HomePage({
                 {b.id === 1 && (
                   <span style={{ fontSize: '12px', fontWeight: '800', background: 'rgba(255,255,255,0.25)', color: '#FFF', padding: '6px 14px', borderRadius: '12px' }}>
                     Coming soon
+                  </span>
+                )}
+                {b.route === 'logistics' && (
+                  <span style={{ fontSize: '12px', fontWeight: '800', background: 'rgba(255,255,255,0.25)', color: '#FFF', padding: '6px 14px', borderRadius: '12px' }}>
+                    Book now
                   </span>
                 )}
               </div>

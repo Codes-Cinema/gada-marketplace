@@ -1,579 +1,553 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  X, MapPin, Wallet, CreditCard, Landmark, CheckCircle, ShieldCheck,
-  Plus, Sparkles, UserCheck, AlertCircle, ArrowRight, Lock, ExternalLink,
-  Store, Clock, FileText, CheckCircle2, Loader2
+  X, MapPin, Wallet, CreditCard, Plus, UserCheck, ShieldCheck,
+  Lock, Loader2, CheckCircle2, AlertCircle,
 } from 'lucide-react';
-import { checkoutApi } from '../api';
 import { marketplaceApi } from '../api/marketplace';
 import { walletApi } from '../api/wallet';
+import { paymentsApi } from '../api/payments';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
-export default function CheckoutModal({
-  isOpen,
-  onClose,
-  totalAmount,
-  onOpenAuth,
-  onConfirmOrder
-}) {
+const BRAND = '#FF6B00';
+const MIN_CARD_CHARGE = 100;          // smallest amount the card gateway accepts
+const PENDING_CARD_KEY = 'gada_pending_card';
+const ADDRESS_LABELS = ['Home', 'Office', 'Other'];
 
+const naira = (n) =>
+  `₦${Number(n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const sectionTitle = { fontSize: 14, fontWeight: 800, color: '#0F172A', display: 'block', marginBottom: 12 };
+
+const optionStyle = (selected, disabled) => ({
+  width: '100%',
+  padding: '14px 16px',
+  borderRadius: 14,
+  border: selected ? `2px solid ${BRAND}` : '1px solid #E2E8F0',
+  background: selected ? '#FFF8F4' : '#FFF',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 12,
+  textAlign: 'left',
+  fontFamily: 'inherit',
+  opacity: disabled ? 0.55 : 1,
+  cursor: disabled ? 'not-allowed' : 'pointer',
+});
+
+const inputStyle = {
+  width: '100%',
+  padding: '10px 12px',
+  borderRadius: 10,
+  border: '1px solid #CBD5E1',
+  fontSize: 13,
+  boxSizing: 'border-box',
+  fontFamily: 'inherit',
+};
+
+const IconBadge = ({ bg, color, children }) => (
+  <div style={{ width: 36, height: 36, borderRadius: 10, background: bg, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+    {children}
+  </div>
+);
+
+const SummaryRow = ({ label, value, muted, strong }) => (
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: muted ? '#16A34A' : '#64748B', fontSize: strong ? 16 : 13, fontWeight: strong ? 900 : 500 }}>
+    <span>{label}</span>
+    <span style={{ fontWeight: 700, color: strong ? BRAND : '#0F172A' }}>{value}</span>
+  </div>
+);
+
+export default function CheckoutModal({ isOpen, onClose, onOpenAuth, onConfirmOrder }) {
   const { currentUser, addAddress } = useAuth();
   const { cartItems, vendorGroups, summary, reloadCart } = useCart();
 
-  const [paymentMethod, setPaymentMethod] = useState('wallet'); // 'wallet' (Paystack option removed)
-  const [selectedAddressId, setSelectedAddressId] = useState(
-    currentUser?.addresses?.find(a => a.isDefault)?.id || currentUser?.addresses?.[0]?.id || 'custom'
-  );
-  const [customAddress, setCustomAddress] = useState('');
+  const userId = currentUser?.id;
+  const addressList = currentUser?.addresses;
+  const addresses = addressList || [];
+  const total = Number(summary?.total || 0);
+
+  const [balance, setBalance] = useState(null);          // null while loading
+  const [cards, setCards] = useState([]);
+  const [selectedCardId, setSelectedCardId] = useState(null);
+  const [paymentMethod, setPaymentMethod] = useState('wallet'); // 'wallet' | 'card'
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [deliveryNotes, setDeliveryNotes] = useState('');
-  const [riderTip, setRiderTip] = useState(300);
-
-  // Address creation toggle
-  const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
-  const [newAddressText, setNewAddressText] = useState('');
+  const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [newAddressLabel, setNewAddressLabel] = useState('Home');
+  const [newAddressText, setNewAddressText] = useState('');
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
+  const [status, setStatus] = useState(null);             // null | 'checking' | 'charging' | 'placing'
+  const [error, setError] = useState('');
 
-  // Gateway Simulation State
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  const [gatewayStep, setGatewayStep] = useState('form'); // 'form' | 'gateway_modal' | 'verifying'
-  const [paymentReference, setPaymentReference] = useState('');
-  const [cardDetails, setCardDetails] = useState({ number: '4084 0820 1928 4402', expiry: '12/28', cvv: '381' });
+  // Rider tip: temporarily disabled. Restore these lines to bring it back.
+  // const [riderTip, setRiderTip] = useState(300);
 
-  // Live wallet balance; the server charges the cart total (rider tips are not part of the marketplace API).
-  const [liveBalance, setLiveBalance] = useState(0);
+  const walletCovers = balance !== null && balance >= total;
+  const shortfall = balance === null ? 0 : Math.max(0, total - balance);
+  const cardCharge = Math.max(MIN_CARD_CHARGE, Math.ceil(shortfall));
+  const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || null;
+  const selectedCard = cards.find((c) => c.id === selectedCardId) || null;
+  const isBusy = status !== null;
+  const showAddressForm = isAddingAddress || (!!currentUser && addresses.length === 0);
+
+  // Load wallet balance and saved cards each time checkout opens.
   useEffect(() => {
-    if (isOpen && currentUser) walletApi.getBalance().then(setLiveBalance).catch(() => {});
-  }, [isOpen, currentUser]);
-  const finalTotal = summary.total;
-  const userWallet = liveBalance;
-  const hasSufficientWallet = userWallet >= finalTotal;
-
-  // Selected address resolution
-  const resolvedAddress = currentUser?.addresses?.find(a => a.id === selectedAddressId)?.address
-    || customAddress
-    || (currentUser?.addresses?.[0]?.address)
-    || 'No 14, Commercial Avenue';
-
-  const handleAddNewAddressSubmit = async (e) => {
-    e.preventDefault();
-    if (!newAddressText.trim()) return;
-    await addAddress({
-      label: newAddressLabel,
-      address: newAddressText.trim(),
-      isDefault: true
-    });
-    setIsAddingNewAddress(false);
-    setNewAddressText('');
-  };
-
-  const handleProceedPayment = async () => {
-    if (!currentUser) {
-      onOpenAuth('register', 'Please create an account or sign in to complete checkout.');
-      return;
-    }
-
-    if (paymentMethod === 'wallet' && !hasSufficientWallet) {
-      alert(`Insufficient wallet balance (₦${userWallet.toLocaleString()}). Please top up or select Paystack.`);
-      return;
-    }
-
-    if (paymentMethod === 'wallet') {
-      setIsProcessingPayment(true);
-      try {
-        await marketplaceApi.assertVendorsOpen(vendorGroups.map(g => g.vendorId));
-        const addr = currentUser?.addresses?.find(a => a.id === selectedAddressId);
-        const res = await marketplaceApi.checkout({
-          deliveryAddress: resolvedAddress,
-          deliveryLatitude: addr?.latitude != null ? Number(addr.latitude) : undefined,
-          deliveryLongitude: addr?.longitude != null ? Number(addr.longitude) : undefined,
-          notes: deliveryNotes || undefined,
-        });
-        await reloadCart();
-        completeOrderHandover(res.payment_reference);
-      } catch (err) {
-        alert(err.message || 'Checkout failed.');
-        setIsProcessingPayment(false);
-      }
-      return;
-    }
-
-    setIsProcessingPayment(true);
-
-    try {
-      // 1. Initialize Payment
-      const initRes = await checkoutApi.initializePayment({
-        orderPayload: {
-          items: cartItems,
-          total: finalTotal,
-          address: resolvedAddress
-        },
-        paymentMethod
+    if (!isOpen || !userId) return undefined;
+    let cancelled = false;
+    setError('');
+    setBalance(null);
+    Promise.all([walletApi.getBalance(), paymentsApi.listCards().catch(() => [])])
+      .then(([bal, list]) => {
+        if (cancelled) return;
+        setBalance(bal);
+        setCards(list);
+        setSelectedCardId((list.find((c) => c.isDefault) || list[0])?.id ?? null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setBalance(0);
+        setError(err.message || 'We could not load your wallet. Please try again.');
       });
+    return () => { cancelled = true; };
+  }, [isOpen, userId]);
 
-      setPaymentReference(initRes.reference);
+  // Default to the delivery address marked as default (or the first one).
+  useEffect(() => {
+    if (!isOpen || selectedAddressId || addresses.length === 0) return;
+    setSelectedAddressId((addresses.find((a) => a.isDefault) || addresses[0]).id);
+  }, [isOpen, addressList, selectedAddressId]);
 
-      // If online card gateway (Paystack), show the interactive checkout simulator
-      if (paymentMethod === 'card_paystack' || paymentMethod === 'paystack' || paymentMethod === 'card_flutterwave') {
-        setGatewayStep('gateway_modal');
-        setIsProcessingPayment(false);
-      } else {
-        // Direct confirmation for Wallet
-        completeOrderHandover(initRes.reference);
-      }
-    } catch (err) {
-      alert(err.message || 'Payment initialization failed.');
-      setIsProcessingPayment(false);
-    }
-  };
+  // Pick the payment method that fits the order: wallet if it covers the total, otherwise card.
+  useEffect(() => {
+    if (balance === null) return;
+    setPaymentMethod(walletCovers ? 'wallet' : 'card');
+  }, [balance, walletCovers, total]);
 
-  const handleGatewayAuthorize = async () => {
-    setGatewayStep('verifying');
-    try {
-      // 2. Verify Payment Callback
-      const verifyRes = await checkoutApi.verifyPayment(paymentReference);
-      completeOrderHandover(paymentReference);
-    } catch (err) {
-      alert('Payment authorization failed.');
-      setGatewayStep('form');
-    }
-  };
-
-  const completeOrderHandover = (reference) => {
-    onConfirmOrder({
-      paymentMethod,
-      paymentReference: reference,
-      address: resolvedAddress,
-      deliveryNotes,
-      totalPaid: finalTotal,
-      riderTip,
-      customerName: currentUser?.name || 'Customer',
-      customerPhone: currentUser?.phone || '+234 800 000 0000',
-      vendorGroups
-    });
-    setGatewayStep('form');
-    setIsProcessingPayment(false);
-  };
   if (!isOpen) return null;
+
+  const handleSaveAddress = async (e) => {
+    e.preventDefault();
+    const text = newAddressText.trim();
+    if (!text) return;
+    setIsSavingAddress(true);
+    setError('');
+    try {
+      await addAddress({ label: newAddressLabel, address: text, isDefault: true });
+      setIsAddingAddress(false);
+      setNewAddressText('');
+      setSelectedAddressId(null); // the effect above selects the new default address
+    } catch (err) {
+      setError(err.message || 'We could not save this address.');
+    } finally {
+      setIsSavingAddress(false);
+    }
+  };
+
+  const handleAddCard = async () => {
+    setError('');
+    try {
+      const { url, reference } = await paymentsApi.startAddCard();
+      if (!url) throw new Error('Could not start card set-up. Please try again.');
+      if (reference) sessionStorage.setItem(PENDING_CARD_KEY, reference);
+      window.location.href = url;
+    } catch (err) {
+      setError(err.message || 'Could not add a card right now.');
+    }
+  };
+
+  // Charges the shortfall to the saved card, then waits for the wallet to reflect it.
+  const fundWalletFromCard = async () => {
+    await paymentsApi.chargeCard(selectedCardId, cardCharge);
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const latest = await walletApi.getBalance();
+      setBalance(latest);
+      if (latest >= total) return;
+      await sleep(2000);
+    }
+    throw new Error('Your card payment is still processing. Please try again in a moment.');
+  };
+
+  const handlePay = async () => {
+    setError('');
+    if (!currentUser) {
+      onOpenAuth('register', 'Please sign in to complete checkout.');
+      return;
+    }
+    if (!selectedAddress) {
+      setError('Choose a delivery address to continue.');
+      return;
+    }
+    if (paymentMethod === 'card' && !selectedCard) {
+      setError('Select a saved card to continue.');
+      return;
+    }
+
+    try {
+      setStatus('checking');
+      await marketplaceApi.assertVendorsOpen(vendorGroups.map((g) => g.vendorId));
+
+      if (paymentMethod === 'card') {
+        setStatus('charging');
+        await fundWalletFromCard();
+      }
+
+      setStatus('placing');
+      const res = await marketplaceApi.checkout({
+        deliveryAddress: selectedAddress.address,
+        deliveryLatitude: selectedAddress.latitude != null ? Number(selectedAddress.latitude) : undefined,
+        deliveryLongitude: selectedAddress.longitude != null ? Number(selectedAddress.longitude) : undefined,
+        notes: deliveryNotes.trim() || undefined,
+      });
+      await reloadCart();
+
+      onConfirmOrder({
+        paymentMethod: 'wallet', // every order is settled from the Gada wallet
+        paymentReference: res.payment_reference,
+        address: selectedAddress.address,
+        deliveryNotes: deliveryNotes.trim(),
+        totalPaid: total,
+        // riderTip, // Rider tip is disabled for now.
+        customerName: currentUser?.name || 'Customer',
+        customerPhone: currentUser?.phone || '',
+        vendorGroups,
+      });
+    } catch (err) {
+      setError(err.message || 'Checkout failed. Please try again.');
+    } finally {
+      setStatus(null);
+    }
+  };
+
+  const buttonLabel = {
+    checking: 'Checking merchant availability…',
+    charging: 'Charging your card…',
+    placing: 'Placing your order…',
+  }[status] || (paymentMethod === 'card'
+    ? `Pay ${naira(total)} and place order`
+    : `Place order · ${naira(total)}`);
+
+  const payDisabled =
+    isBusy ||
+    !currentUser ||
+    balance === null ||
+    !selectedAddress ||
+    (paymentMethod === 'wallet' && !walletCovers) ||
+    (paymentMethod === 'card' && (!selectedCard || walletCovers));
 
   return (
     <div className="modal-overlay" onClick={onClose} style={{ zIndex: 1200 }}>
       <div
         className="modal-card checkout-modal-card"
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="checkout-title"
         style={{
-          maxWidth: '560px',
+          maxWidth: 560,
           width: '92%',
-          borderRadius: '24px',
+          borderRadius: 24,
           padding: 0,
           overflow: 'hidden',
           maxHeight: '92vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 25px 60px rgba(0,0,0,0.3)'
+          boxShadow: '0 25px 60px rgba(0,0,0,0.3)',
         }}
       >
         {/* Header */}
-        <div
-          style={{
-            padding: '20px 24px',
-            borderBottom: '1px solid #E2E8F0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: '#FFF'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: '38px', height: '38px', borderRadius: '12px', background: '#FFF4EC', color: '#FF6B00', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ShieldCheck size={22} />
-            </div>
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#FFF' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <IconBadge bg="#FFF4EC" color={BRAND}><ShieldCheck size={20} /></IconBadge>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>
-                Secure Checkout
-              </h2>
-              <p style={{ fontSize: '12px', color: '#64748B' }}>
-                Rapid Direct Delivery &bull; {vendorGroups.length} Merchant {vendorGroups.length === 1 ? 'Hub' : 'Hubs'}
+              <h2 id="checkout-title" style={{ fontSize: 18, fontWeight: 800, color: '#0F172A', margin: 0 }}>Checkout</h2>
+              <p style={{ fontSize: 12, color: '#64748B', margin: 0 }}>
+                {vendorGroups.length} {vendorGroups.length === 1 ? 'merchant' : 'merchants'} · {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}
               </p>
             </div>
           </div>
-
           <button
+            type="button"
             onClick={onClose}
-            style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#F1F5F9', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+            aria-label="Close checkout"
+            style={{ width: 32, height: 32, borderRadius: '50%', background: '#F1F5F9', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Guest Auth Notice */}
+        {/* Guest notice */}
         {!currentUser && (
-          <div style={{ background: '#FFF4EC', padding: '16px 24px', borderBottom: '1px solid #FFD8BE', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#9A3412', fontWeight: '600' }}>
+          <div style={{ background: '#FFF4EC', padding: '14px 24px', borderBottom: '1px solid #FFD8BE', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#9A3412', fontWeight: 600 }}>
               <UserCheck size={18} />
-              <span>Please sign in or create an account to proceed with checkout.</span>
+              <span>Sign in to continue with checkout.</span>
             </div>
             <button
+              type="button"
               onClick={() => onOpenAuth('register', 'Sign in to save your address and complete your order.')}
-              style={{ padding: '6px 14px', borderRadius: '10px', background: '#FF6B00', color: '#FFF', border: 'none', fontSize: '12px', fontWeight: '800', cursor: 'pointer', whiteSpace: 'nowrap' }}
+              style={{ padding: '6px 14px', borderRadius: 10, background: BRAND, color: '#FFF', border: 'none', fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' }}
             >
-              Sign In / Register
+              Sign in
             </button>
           </div>
         )}
 
-        {/* INTERACTIVE PAYSTACK GATEWAY POPUP SIMULATOR */}
-        {gatewayStep === 'gateway_modal' && (
-          <div style={{ padding: '28px', background: '#0B192C', color: '#FFF', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <div style={{ background: '#102A45', borderRadius: '20px', padding: '24px', border: '1px solid #1E4976', boxShadow: '0 20px 40px rgba(0,0,0,0.4)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #1E4976', paddingBottom: '14px', marginBottom: '18px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '34px', height: '34px', borderRadius: '8px', background: '#0AA5FF', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '900', fontSize: '16px', letterSpacing: '-0.5px' }}>
-                    P
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '14px', fontWeight: '800', color: '#FFFFFF', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>Paystack Checkout</span>
-                      <span style={{ fontSize: '10px', background: 'rgba(10,165,255,0.2)', color: '#38BDF8', padding: '1px 6px', borderRadius: '4px', fontWeight: '700' }}>LIVE</span>
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#94A3B8' }}>Ref: {paymentReference}</div>
-                  </div>
-                </div>
-                <div style={{ fontSize: '17px', fontWeight: '900', color: '#38BDF8' }}>
-                  ₦{finalTotal.toLocaleString()}
-                </div>
-              </div>
-
-              {/* Channel Selector Pills */}
-              <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
-                {['Card', 'Bank Transfer', 'USSD', 'Apple Pay'].map((channel, i) => (
-                  <span
-                    key={channel}
-                    style={{
-                      fontSize: '11px',
-                      fontWeight: '700',
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      background: i === 0 ? '#0AA5FF' : 'rgba(255,255,255,0.06)',
-                      color: i === 0 ? '#FFF' : '#94A3B8',
-                      cursor: 'default'
-                    }}
-                  >
-                    {channel}
-                  </span>
-                ))}
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div>
-                  <label style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>Card Number</label>
-                  <input
-                    type="text"
-                    value={cardDetails.number}
-                    onChange={(e) => setCardDetails({ ...cardDetails, number: e.target.value })}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', background: '#071626', border: '1px solid #1E4976', color: '#FFF', fontSize: '14px', fontWeight: '700', marginTop: '4px', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>Valid Thru</label>
-                    <input
-                      type="text"
-                      value={cardDetails.expiry}
-                      onChange={(e) => setCardDetails({ ...cardDetails, expiry: e.target.value })}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', background: '#071626', border: '1px solid #1E4976', color: '#FFF', fontSize: '14px', fontWeight: '700', marginTop: '4px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '700', textTransform: 'uppercase' }}>CVV</label>
-                    <input
-                      type="password"
-                      maxLength={3}
-                      value={cardDetails.cvv}
-                      onChange={(e) => setCardDetails({ ...cardDetails, cvv: e.target.value })}
-                      style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', background: '#071626', border: '1px solid #1E4976', color: '#FFF', fontSize: '14px', fontWeight: '700', marginTop: '4px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ fontSize: '11px', color: '#94A3B8', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
-                  <Lock size={12} color="#0AA5FF" />
-                  <span>Secured by Paystack &bull; PCI-DSS Level 1 Certified</span>
-                </div>
-
-                <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
-                  <button
-                    onClick={() => setGatewayStep('form')}
-                    style={{ flex: 1, padding: '12px', borderRadius: '12px', border: '1px solid #1E4976', background: 'transparent', color: '#94A3B8', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleGatewayAuthorize}
-                    style={{ flex: 2, padding: '12px', borderRadius: '12px', border: 'none', background: 'linear-gradient(135deg, #0AA5FF 0%, #0081CB 100%)', color: '#FFF', fontSize: '14px', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: '0 4px 16px rgba(10,165,255,0.3)' }}
-                  >
-                    <span>Authorize ₦{finalTotal.toLocaleString()}</span>
-                    <ArrowRight size={16} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* VERIFYING PAYMENT LOADER */}
-        {gatewayStep === 'verifying' && (
-          <div style={{ padding: '60px 24px', textAlign: 'center', flex: 1 }}>
-            <Loader2 size={40} color="#FF6B00" className="animate-spin" style={{ margin: '0 auto 16px' }} />
-            <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>Verifying Transaction Callback...</h3>
-            <p style={{ fontSize: '13px', color: '#64748B', marginTop: '6px' }}>Communicating with banking switch for reference {paymentReference}</p>
-          </div>
-        )}
-
-        {/* MAIN CHECKOUT FORM STEP */}
-        {gatewayStep === 'form' && (
-          <div style={{ overflowY: 'auto', flex: 1, padding: '24px' }}>
-            {/* 1. Delivery Address Selection */}
-            <div style={{ marginBottom: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
-                  1. Delivery Destination
-                </span>
-                {currentUser && !isAddingNewAddress && (
-                  <button
-                    onClick={() => setIsAddingNewAddress(true)}
-                    style={{ background: 'none', border: 'none', color: '#0B4FD8', fontSize: '12px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
-                  >
-                    <Plus size={14} /> Add New Address
-                  </button>
-                )}
-              </div>
-
-              {isAddingNewAddress ? (
-                <form onSubmit={handleAddNewAddressSubmit} style={{ background: '#F8FAFC', padding: '16px', borderRadius: '14px', border: '1px solid #CBD5E1', marginBottom: '12px' }}>
-                  <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
-                    {['Home', 'Office', 'Other'].map(lbl => (
-                      <button
-                        key={lbl}
-                        type="button"
-                        onClick={() => setNewAddressLabel(lbl)}
-                        style={{ padding: '4px 10px', borderRadius: '8px', border: newAddressLabel === lbl ? '1px solid #0B4FD8' : '1px solid #E2E8F0', background: newAddressLabel === lbl ? '#EFF6FF' : '#FFF', color: newAddressLabel === lbl ? '#0B4FD8' : '#64748B', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
-                      >
-                        {lbl}
-                      </button>
-                    ))}
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Enter street, house number, area"
-                    value={newAddressText}
-                    onChange={(e) => setNewAddressText(e.target.value)}
-                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box', marginBottom: '10px' }}
-                  />
-                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                    <button type="button" onClick={() => setIsAddingNewAddress(false)} style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFF', fontSize: '12px', cursor: 'pointer' }}>Cancel</button>
-                    <button type="submit" style={{ padding: '6px 14px', borderRadius: '8px', border: 'none', background: '#0B4FD8', color: '#FFF', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}>Save Address</button>
-                  </div>
-                </form>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {currentUser?.addresses && currentUser.addresses.length > 0 ? (
-                    currentUser.addresses.map(addr => {
-                      const isSelected = selectedAddressId === addr.id;
-                      return (
-                        <div
-                          key={addr.id}
-                          onClick={() => setSelectedAddressId(addr.id)}
-                          style={{
-                            padding: '12px 14px',
-                            borderRadius: '12px',
-                            border: isSelected ? '2px solid #FF6B00' : '1px solid #E2E8F0',
-                            background: isSelected ? '#FFF8F4' : '#FFF',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between'
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <MapPin size={16} color={isSelected ? '#FF6B00' : '#64748B'} />
-                            <div>
-                              <div style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A' }}>{addr.label}</div>
-                              <div style={{ fontSize: '12px', color: '#64748B' }}>{addr.address}</div>
-                            </div>
-                          </div>
-                          {isSelected && <CheckCircle size={16} color="#FF6B00" />}
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <div>
-                      <input
-                        type="text"
-                        placeholder="Type delivery address (e.g. Street name, Area, City)"
-                        value={customAddress}
-                        onChange={(e) => setCustomAddress(e.target.value)}
-                        style={{ width: '100%', padding: '12px 14px', borderRadius: '12px', border: '1.5px solid #E2E8F0', fontSize: '13px', boxSizing: 'border-box' }}
-                      />
-                    </div>
-                  )}
-                </div>
+        {/* Body */}
+        <div style={{ overflowY: 'auto', flex: 1, padding: 24 }}>
+          {/* 1. Delivery address */}
+          <section style={{ marginBottom: 24 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+              <span style={{ ...sectionTitle, marginBottom: 0 }}>1. Delivery address</span>
+              {currentUser && !showAddressForm && (
+                <button
+                  type="button"
+                  onClick={() => setIsAddingAddress(true)}
+                  style={{ background: 'none', border: 'none', color: '#0B4FD8', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}
+                >
+                  <Plus size={14} /> Add new address
+                </button>
               )}
+            </div>
 
-              {/* Delivery Notes */}
-              <div style={{ marginTop: '12px' }}>
+            {showAddressForm && currentUser ? (
+              <form onSubmit={handleSaveAddress} style={{ background: '#F8FAFC', padding: 16, borderRadius: 14, border: '1px solid #CBD5E1' }}>
+                <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+                  {ADDRESS_LABELS.map((lbl) => (
+                    <button
+                      key={lbl}
+                      type="button"
+                      onClick={() => setNewAddressLabel(lbl)}
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: 8,
+                        border: newAddressLabel === lbl ? '1px solid #0B4FD8' : '1px solid #E2E8F0',
+                        background: newAddressLabel === lbl ? '#EFF6FF' : '#FFF',
+                        color: newAddressLabel === lbl ? '#0B4FD8' : '#64748B',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
                 <input
                   type="text"
-                  placeholder="Delivery note for rider (e.g. Gate 2, call upon arrival, opposite mosque)"
-                  value={deliveryNotes}
-                  onChange={(e) => setDeliveryNotes(e.target.value)}
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #E2E8F0', fontSize: '12px', boxSizing: 'border-box' }}
+                  required
+                  placeholder="Street, house number, area, city"
+                  value={newAddressText}
+                  onChange={(e) => setNewAddressText(e.target.value)}
+                  style={{ ...inputStyle, marginBottom: 10 }}
                 />
-              </div>
-            </div>
-
-            {/* 2. Payment Method Selector */}
-            <div style={{ marginBottom: '24px' }}>
-              <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A', display: 'block', marginBottom: '12px' }}>
-                2. Payment Method
-              </span>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {/* Gada In-App Wallet */}
-                <div
-                  onClick={() => setPaymentMethod('wallet')}
-                  style={{
-                    padding: '14px 16px',
-                    borderRadius: '14px',
-                    border: paymentMethod === 'wallet' ? '2px solid #FF6B00' : '1px solid #E2E8F0',
-                    background: paymentMethod === 'wallet' ? '#FFF8F4' : '#FFF',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#DCFCE7', color: '#16A34A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Wallet size={18} />
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A' }}>
-                        Gada In-App Wallet (₦{userWallet.toLocaleString()})
-                      </div>
-                      <div style={{ fontSize: '11px', color: hasSufficientWallet ? '#16A34A' : '#DC2626', fontWeight: '600' }}>
-                        {hasSufficientWallet ? 'Sufficient balance for instant checkout' : 'Low balance - please top up or select Paystack'}
-                      </div>
-                    </div>
-                  </div>
-                  {paymentMethod === 'wallet' && <CheckCircle size={18} color="#FF6B00" />}
-                </div>
-              </div>
-            </div>
-
-            {/* Rider Tip */}
-            <div style={{ marginBottom: '24px', background: '#F8FAFC', padding: '14px', borderRadius: '14px', border: '1px solid #E2E8F0' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '13px', fontWeight: '700', color: '#0F172A' }}>Add Rider Tip (Optional)</span>
-                <span style={{ fontSize: '12px', fontWeight: '800', color: '#FF6B00' }}>+₦{riderTip.toLocaleString()}</span>
-              </div>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                {[0, 200, 300, 500, 1000].map(amt => (
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                  {addresses.length > 0 && (
+                    <button type="button" onClick={() => setIsAddingAddress(false)} style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid #CBD5E1', background: '#FFF', fontSize: 12, cursor: 'pointer' }}>
+                      Cancel
+                    </button>
+                  )}
                   <button
-                    key={amt}
-                    type="button"
-                    onClick={() => setRiderTip(amt)}
-                    style={{
-                      flex: 1,
-                      padding: '6px',
-                      borderRadius: '8px',
-                      border: riderTip === amt ? '1px solid #FF6B00' : '1px solid #CBD5E1',
-                      background: riderTip === amt ? '#FF6B00' : '#FFF',
-                      color: riderTip === amt ? '#FFF' : '#334155',
-                      fontSize: '12px',
-                      fontWeight: '700',
-                      cursor: 'pointer'
-                    }}
+                    type="submit"
+                    disabled={isSavingAddress}
+                    style={{ padding: '6px 14px', borderRadius: 8, border: 'none', background: '#0B4FD8', color: '#FFF', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
                   >
-                    {amt === 0 ? 'None' : `₦${amt}`}
+                    {isSavingAddress ? 'Saving…' : 'Save address'}
                   </button>
-                ))}
+                </div>
+              </form>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {addresses.map((addr) => {
+                  const isSelected = selectedAddressId === addr.id;
+                  return (
+                    <button
+                      key={addr.id}
+                      type="button"
+                      onClick={() => setSelectedAddressId(addr.id)}
+                      style={{ ...optionStyle(isSelected, false), padding: '12px 14px' }}
+                    >
+                      <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                        <MapPin size={16} color={isSelected ? BRAND : '#64748B'} />
+                        <span style={{ minWidth: 0 }}>
+                          <span style={{ display: 'block', fontSize: 13, fontWeight: 800, color: '#0F172A' }}>{addr.label}</span>
+                          <span style={{ display: 'block', fontSize: 12, color: '#64748B' }}>{addr.address}</span>
+                        </span>
+                      </span>
+                      {isSelected && <CheckCircle2 size={16} color={BRAND} />}
+                    </button>
+                  );
+                })}
               </div>
+            )}
+
+            <input
+              type="text"
+              placeholder="Note for the rider (optional), e.g. gate 2, call on arrival"
+              value={deliveryNotes}
+              onChange={(e) => setDeliveryNotes(e.target.value)}
+              maxLength={250}
+              style={{ ...inputStyle, marginTop: 12, padding: '10px 14px', borderRadius: 10, border: '1px solid #E2E8F0', fontSize: 12 }}
+            />
+          </section>
+
+          {/* 2. Payment method: wallet or card only */}
+          <section style={{ marginBottom: 24 }}>
+            <span style={sectionTitle}>2. Payment method</span>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {/* Gada Wallet */}
+              <button
+                type="button"
+                disabled={balance === null || !walletCovers}
+                onClick={() => setPaymentMethod('wallet')}
+                style={optionStyle(paymentMethod === 'wallet', balance === null || !walletCovers)}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <IconBadge bg="#DCFCE7" color="#16A34A"><Wallet size={18} /></IconBadge>
+                  <span>
+                    <span style={{ display: 'block', fontSize: 13, fontWeight: 800, color: '#0F172A' }}>Gada Wallet</span>
+                    <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: walletCovers ? '#16A34A' : '#64748B' }}>
+                      {balance === null
+                        ? 'Loading balance…'
+                        : walletCovers
+                          ? `Balance ${naira(balance)} · covers this order`
+                          : `Balance ${naira(balance)} · ${naira(shortfall)} short`}
+                    </span>
+                  </span>
+                </span>
+                {paymentMethod === 'wallet' && walletCovers && <CheckCircle2 size={18} color={BRAND} />}
+              </button>
+
+              {/* Saved card */}
+              <button
+                type="button"
+                disabled={balance === null || walletCovers}
+                onClick={() => setPaymentMethod('card')}
+                style={optionStyle(paymentMethod === 'card', balance === null || walletCovers)}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <IconBadge bg="#EFF6FF" color="#0B4FD8"><CreditCard size={18} /></IconBadge>
+                  <span>
+                    <span style={{ display: 'block', fontSize: 13, fontWeight: 800, color: '#0F172A' }}>Debit or credit card</span>
+                    <span style={{ display: 'block', fontSize: 12, color: '#64748B' }}>
+                      {walletCovers
+                        ? 'Not needed, your wallet covers this order'
+                        : cards.length > 0
+                          ? `Pay the ${naira(cardCharge)} difference from a saved card`
+                          : 'Add a card to pay the difference'}
+                    </span>
+                  </span>
+                </span>
+                {paymentMethod === 'card' && !walletCovers && <CheckCircle2 size={18} color={BRAND} />}
+              </button>
             </div>
 
-            {/* Final Order Breakdown */}
-            <div style={{ background: '#FFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748B' }}>
-                <span>Items Subtotal ({cartItems.length} items)</span>
-                <span style={{ fontWeight: '700', color: '#0F172A' }}>₦{summary.subtotal.toLocaleString()}</span>
+            {/* Card picker, shown when paying by card */}
+            {paymentMethod === 'card' && !walletCovers && balance !== null && (
+              <div style={{ marginTop: 12, background: '#F8FAFC', borderRadius: 14, border: '1px solid #E2E8F0', padding: 12 }}>
+                {cards.length === 0 ? (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <span style={{ fontSize: 12, color: '#64748B' }}>You have no saved cards yet.</span>
+                    <button type="button" onClick={handleAddCard} style={{ padding: '6px 12px', borderRadius: 8, border: 'none', background: '#0B4FD8', color: '#FFF', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+                      Add card
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    {cards.map((card) => {
+                      const isSelected = selectedCardId === card.id;
+                      return (
+                        <button
+                          key={card.id}
+                          type="button"
+                          onClick={() => setSelectedCardId(card.id)}
+                          style={{
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 10,
+                            padding: '10px 12px',
+                            borderRadius: 10,
+                            border: isSelected ? `1.5px solid ${BRAND}` : '1px solid #E2E8F0',
+                            background: '#FFF',
+                            marginBottom: 8,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            fontFamily: 'inherit',
+                          }}
+                        >
+                          <CreditCard size={16} color="#64748B" />
+                          <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: '#0F172A' }}>{card.label}</span>
+                          {card.isDefault && <span style={{ fontSize: 10, background: '#DCFCE7', color: '#15803D', borderRadius: 6, padding: '2px 6px', fontWeight: 700 }}>Default</span>}
+                          {isSelected && <CheckCircle2 size={16} color={BRAND} />}
+                        </button>
+                      );
+                    })}
+                    <button type="button" onClick={handleAddCard} style={{ background: 'none', border: 'none', color: '#0B4FD8', fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: 0 }}>
+                      + Use a different card
+                    </button>
+                  </>
+                )}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748B' }}>
-                <span>Delivery</span>
-                <span style={{ fontWeight: '700', color: '#0F172A' }}>₦{summary.deliveryFee.toLocaleString()}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748B' }}>
-                <span>Marketplace Handling & Tech Fee</span>
-                <span style={{ fontWeight: '700', color: '#0F172A' }}>₦{summary.serviceFee.toLocaleString()}</span>
-              </div>
-              {summary.discountAmount > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#16A34A' }}>
-                  <span>Discount</span>
-                  <span style={{ fontWeight: '800' }}>-₦{summary.discountAmount.toLocaleString()}</span>
-                </div>
-              )}
-              {riderTip > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748B' }}>
-                  <span>Rider Tip</span>
-                  <span style={{ fontWeight: '700', color: '#0F172A' }}>₦{riderTip.toLocaleString()}</span>
-                </div>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '16px', fontWeight: '900', color: '#0F172A', paddingTop: '10px', borderTop: '1px solid #E2E8F0' }}>
-                <span>Total Amount Due</span>
-                <span style={{ color: '#FF6B00' }}>₦{finalTotal.toLocaleString()}</span>
-              </div>
-            </div>
-          </div>
-        )}
+            )}
+          </section>
 
-        {/* Sticky Action Footer */}
-        {gatewayStep === 'form' && (
-          <div style={{ padding: '16px 24px', borderTop: '1px solid #E2E8F0', background: '#FFF' }}>
-            <button
-              onClick={handleProceedPayment}
-              disabled={isProcessingPayment || !currentUser}
-              style={{
-                width: '100%',
-                padding: '14px',
-                borderRadius: '16px',
-                border: 'none',
-                background: !currentUser ? '#94A3B8' : 'linear-gradient(135deg, #FF6B00 0%, #FF8533 100%)',
-                color: '#FFF',
-                fontSize: '15px',
-                fontWeight: '800',
-                cursor: !currentUser ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                boxShadow: !currentUser ? 'none' : '0 8px 20px rgba(255, 107, 0, 0.3)'
-              }}
-            >
-              {isProcessingPayment ? (
-                <>
-                  <Loader2 size={18} className="animate-spin" />
-                  <span>Contacting Gateway...</span>
-                </>
-              ) : (
-                <>
-                  <Lock size={16} />
-                  <span>Pay & Dispatch Order &bull; ₦{finalTotal.toLocaleString()}</span>
-                </>
-              )}
-            </button>
-          </div>
-        )}
+          {/* Order summary */}
+          <section style={{ background: '#FFF', borderRadius: 14, border: '1px solid #E2E8F0', padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <SummaryRow label={`Items subtotal (${cartItems.length})`} value={naira(summary?.subtotal)} />
+            <SummaryRow label="Delivery" value={naira(summary?.deliveryFee)} />
+            <SummaryRow label="Marketplace handling and tech fee" value={naira(summary?.serviceFee)} />
+            {Number(summary?.discountAmount || 0) > 0 && (
+              <SummaryRow label="Discount" value={`-${naira(summary.discountAmount)}`} muted />
+            )}
+            {/* Rider tip: temporarily disabled.
+            <SummaryRow label="Rider tip" value={naira(riderTip)} />
+            */}
+            <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 10, marginTop: 2 }}>
+              <SummaryRow label="Total" value={naira(total)} strong />
+            </div>
+          </section>
+        </div>
+
+        {/* Footer */}
+        <div style={{ padding: '16px 24px', borderTop: '1px solid #E2E8F0', background: '#FFF' }}>
+          {error && (
+            <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, background: '#FEF2F2', color: '#B91C1C', borderRadius: 10, padding: '10px 12px', fontSize: 12, fontWeight: 600, marginBottom: 12 }}>
+              <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+              <span>{error}</span>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={handlePay}
+            disabled={payDisabled}
+            style={{
+              width: '100%',
+              padding: 14,
+              borderRadius: 16,
+              border: 'none',
+              background: payDisabled ? '#94A3B8' : `linear-gradient(135deg, ${BRAND} 0%, #FF8533 100%)`,
+              color: '#FFF',
+              fontSize: 15,
+              fontWeight: 800,
+              cursor: payDisabled ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              boxShadow: payDisabled ? 'none' : '0 8px 20px rgba(255, 107, 0, 0.3)',
+            }}
+          >
+            {isBusy ? <Loader2 size={18} className="animate-spin" /> : <Lock size={16} />}
+            <span>{buttonLabel}</span>
+          </button>
+          <p style={{ textAlign: 'center', fontSize: 11, color: '#94A3B8', margin: '10px 0 0' }}>
+            Payments are processed securely. Orders are paid from your Gada wallet.
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiClient, UNAUTHORIZED_EVENT } from '../api/client';
+import { apiClient, UNAUTHORIZED_EVENT, TOKEN_KEY } from '../api/client';
 import { authApi } from '../api/customerAuth';
 
 const AuthContext = createContext(null);
@@ -18,11 +18,15 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [token, setTokenState] = useState(() => apiClient.getToken());
   const [isLoading, setIsLoading] = useState(Boolean(apiClient.getToken()));
+  const [sessionExpired, setSessionExpired] = useState(false); // server rejected a stored session
+  const [sessionError, setSessionError] = useState(false);     // could not reach the server to verify it
 
   const startSession = useCallback((user, newToken) => {
     apiClient.setToken(newToken);
     setTokenState(newToken);
     setCurrentUser(normalizeUser(user));
+    setSessionExpired(false);
+    setSessionError(false);
   }, []);
 
   const clearSession = useCallback(() => {
@@ -40,22 +44,58 @@ export function AuthProvider({ children }) {
 
   // Any 401 on an authenticated call means the server dropped the session.
   useEffect(() => {
-    window.addEventListener(UNAUTHORIZED_EVENT, clearSession);
-    return () => window.removeEventListener(UNAUTHORIZED_EVENT, clearSession);
+    const onUnauthorized = () => {
+      clearSession();
+      setSessionExpired(true);
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   }, [clearSession]);
 
-  // Restore the session on load.
+  // Restore the session on load. A network failure keeps the token so the user can retry.
+  const verifySession = useCallback(async () => {
+    try {
+      await refreshProfile();
+      setSessionError(false);
+    } catch (err) {
+      if (err.status === 401) {
+        clearSession();
+        setSessionExpired(true);
+      } else {
+        setSessionError(true);
+      }
+    }
+  }, [refreshProfile, clearSession]);
+
   useEffect(() => {
     if (!apiClient.getToken()) {
       setIsLoading(false);
       return;
     }
-    refreshProfile()
-      .catch((err) => {
-        if (err.status === 401) clearSession();
-      })
-      .finally(() => setIsLoading(false));
-  }, [refreshProfile, clearSession]);
+    verifySession().finally(() => setIsLoading(false));
+  }, [verifySession]);
+
+  const retrySession = useCallback(async () => {
+    setIsLoading(true);
+    await verifySession();
+    setIsLoading(false);
+  }, [verifySession]);
+
+  // Keep tabs in sync: signing out or in on one tab applies to the others.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== TOKEN_KEY) return;
+      if (!e.newValue) {
+        setTokenState(null);
+        setCurrentUser(null);
+        return;
+      }
+      setTokenState(e.newValue);
+      refreshProfile().catch(() => {});
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [refreshProfile]);
 
   // ---- Sign in ----------------------------------------------------------
   const login = useCallback(
@@ -149,6 +189,9 @@ export function AuthProvider({ children }) {
         isAuthenticated: !!currentUser,
         token,
         isLoading,
+        sessionExpired,
+        sessionError,
+        retrySession,
         login,
         startSignup,
         resendSignupOtp,

@@ -37,6 +37,16 @@ export const PROMO_BANNERS = [
     bgGradient: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
     image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80',
     tag: 'Fresh Market'
+  },
+  {
+    id: 4,
+    title: 'Send a Package',
+    subtitle: 'Door-to-door delivery with live tracking. Get an instant price in seconds.',
+    discount: 'Instant Quote',
+    bgGradient: 'linear-gradient(135deg, #4338CA 0%, #6366F1 100%)',
+    image: null,
+    tag: 'Logistics',
+    route: 'logistics'
   }
 ];
 

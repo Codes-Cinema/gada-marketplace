@@ -526,6 +526,6 @@ export const orderApi = {
   }
 };
 
-export { orderService } from '@/services/orderService';
-export { vendorService } from '@/services/vendorService';
+export { orderService } from '../services/orderService';
+export { vendorService } from '../services/vendorService';
 

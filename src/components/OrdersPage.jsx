@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Package, ChevronRight, MapPin, Bike, Store, Clock, Check, Phone, RefreshCw } from 'lucide-react';
 import { marketplaceApi, naira } from '../api/marketplace';
+import LogisticsOrdersList from './LogisticsOrdersList';
 
 const ORANGE = '#FF6B00';
 const label = (s = '') => s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -16,6 +17,32 @@ const hashOrderNumber = () => {
 };
 
 const TERMINAL = ['completed', 'cancelled'];
+
+/** Marketplace / Logistics switch shown above the order list. */
+function OrderSourceToggle({ value, onChange }) {
+  const options = [['marketplace', 'Marketplace'], ['logistics', 'Logistics']];
+  return (
+    <div role="tablist" aria-label="Order type" style={{ display: 'inline-flex', background: '#F1F5F9', borderRadius: 14, padding: 4, marginBottom: 16 }}>
+      {options.map(([key, text]) => (
+        <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={value === key}
+          onClick={() => onChange(key)}
+          style={{
+            padding: '9px 18px', borderRadius: 10, border: 'none', cursor: 'pointer', fontWeight: 800, fontSize: 13, fontFamily: 'inherit',
+            background: value === key ? '#FFF' : 'transparent',
+            color: value === key ? ORANGE : '#64748B',
+            boxShadow: value === key ? '0 2px 6px rgba(0,0,0,0.08)' : 'none',
+          }}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const STATUS_TITLE = {
   pending: 'Order Received',
@@ -44,6 +71,7 @@ export default function OrdersPage({ onBack }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState('marketplace'); // 'marketplace' | 'logistics'
 
   const fetchDetail = useCallback(async (orderId) => {
     const [detail, timeline] = await Promise.all([
@@ -303,9 +331,20 @@ export default function OrdersPage({ onBack }) {
     );
   }
 
+  if (mode === 'logistics') {
+    return wrap(
+      <div>
+        <h2 style={{ margin: '0 0 14px' }}>Order history</h2>
+        <OrderSourceToggle value={mode} onChange={setMode} />
+        <LogisticsOrdersList />
+      </div>
+    );
+  }
+
   return wrap(
     <div>
       <h2 style={{ margin: '0 0 14px' }}>Order history</h2>
+      <OrderSourceToggle value={mode} onChange={setMode} />
       {loading && orders.length === 0 && <p style={{ color: '#64748B' }}>Loading orders…</p>}
       {!loading && orders.length === 0 && !error && (
         <div style={{ textAlign: 'center', color: '#64748B', padding: 40 }}><Package size={36} /><p>No orders yet.</p></div>

@@ -6,6 +6,8 @@ import ItemGroupsLanding from './components/ItemGroupsLanding';
 import VendorPage from './components/VendorPage';
 import ItemModal from './components/ItemModal';
 import ComingSoon from './components/ComingSoon';
+import LogisticsModal from './components/LogisticsModal';
+import QuickBookButton from './components/QuickBookButton';
 import CartDrawer from './components/CartDrawer';
 import CheckoutModal from './components/CheckoutModal';
 import TrackOrderPage from './components/TrackOrderPage';
@@ -30,6 +32,9 @@ export default function App() {
   const { cartItems, cartCount, addToCart, clearCart } = useCart();
 
   const [activeTab, setActiveTab] = useState('home');
+  const [isLogisticsOpen, setIsLogisticsOpen] = useState(false);
+  const [logisticsStart, setLogisticsStart] = useState('home');
+  const openLogistics = (view = 'home') => { setLogisticsStart(view); setIsLogisticsOpen(true); };
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -319,6 +324,7 @@ export default function App() {
               setActiveTab('market-run');
               window.location.hash = 'market-run';
             }}
+            onNavigateToLogistics={() => openLogistics('home')}
             onAddToCart={(item) => {
               addToCart(item);
               showToast(`Added "${item.name}" to basket! 🛒`);
@@ -346,6 +352,15 @@ export default function App() {
           cartItems={cartItems}
         />
       )}
+
+      <LogisticsModal
+        isOpen={isLogisticsOpen}
+        initialView={logisticsStart}
+        onClose={() => setIsLogisticsOpen(false)}
+        onOpenAuth={handleOpenAuth}
+      />
+
+      <QuickBookButton hidden={isLogisticsOpen} onClick={() => openLogistics('book')} />
 
       {activeTab === 'market-run' && (
         <ComingSoon

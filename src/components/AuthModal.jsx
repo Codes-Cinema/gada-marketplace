@@ -395,7 +395,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode = 'l
       role="dialog"
       aria-modal="true"
       aria-label={titles[mode]}
-      style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 }}
+      style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1300 }}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
     >
       <div style={{ width: '100%', maxWidth: 420, background: '#FFF', borderRadius: 20, overflow: 'hidden', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' }}>
