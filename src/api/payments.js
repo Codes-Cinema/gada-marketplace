@@ -1,5 +1,21 @@
 /** Wallet funding and saved cards (authenticated customer). */
-import { apiClient } from './client';
+import { apiClient, API_BASE_URL } from './client';
+
+/**
+ * The server returns each gateway link as a full URL. If that link's host differs from the API host,
+ * the browser treats the call as cross-origin and blocks it. Re-route it through the configured API
+ * origin so it uses the same, already-allowed, origin as every other API call.
+ */
+export function toApiPath(link) {
+  if (!link || !/^https?:\/\//i.test(link)) return link;
+  const target = new URL(link);
+  const api = new URL(API_BASE_URL || window.location.origin);
+  if (target.origin === api.origin) return link;
+  const prefix = api.pathname.replace(/\/+$/, '');
+  let path = target.pathname;
+  if (prefix && path.startsWith(prefix)) path = path.slice(prefix.length);
+  return `${path}${target.search}`;
+}
 
 export const adaptCard = (c) => ({
   id: String(c.card_id ?? c.id),
@@ -32,7 +48,7 @@ export const paymentsApi = {
   /** Starts a top-up on the given channel and returns the gateway page to open. */
   async startTopUp(channel, amount) {
     const method = (channel.method || 'POST').toUpperCase();
-    const res = await apiClient.request(channel.link, { method, body: { amount: Number(amount) } });
+    const res = await apiClient.request(toApiPath(channel.link), { method, body: { amount: Number(amount) } });
     const d = res.data || {};
     return {
       url: d.url || d.link || d.authorization_url || d.checkout_url || null,

@@ -10,6 +10,7 @@
  */
 
 const BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+export const API_BASE_URL = BASE_URL;
 export const TOKEN_KEY = 'gada_auth_token';
 export const UNAUTHORIZED_EVENT = 'gada:unauthorized';
 
@@ -83,7 +84,12 @@ export const apiClient = {
         headers: finalHeaders,
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
-    } catch {
+    } catch (err) {
+      // fetch() only throws here for network failures, including CORS rejections.
+      console.error(
+        `[Gada API] ${method} ${url} failed. If this is a CORS error, the server must allow this origin (${window.location.origin}).`,
+        err
+      );
       throw new ApiError(messageFrom(null, 0), { status: 0 });
     }
 
