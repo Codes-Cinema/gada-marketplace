@@ -1,3 +1,4 @@
+import { googleEmbedUrl } from './googleMaps';
 // Google Maps and Location Service for Gada Marketplace & Logistics
 // Accurate GPS coordinates, distance calculation (Haversine formula), and Google Map embedding.
 
@@ -112,9 +113,9 @@ export const locationService = {
     return Math.round(raw / 50) * 50;
   },
 
-  // Generates interactive Google Map embed URL
+  // Interactive map embed. Uses the keyed Embed API when VITE_GOOGLE_MAPS_API_KEY is set.
   getGoogleMapEmbedUrl(lat, lng, zoom = 15) {
-    return `https://maps.google.com/maps?q=${lat},${lng}&hl=en&z=${zoom}&output=embed`;
+    return googleEmbedUrl({ lat, lng, zoom });
   },
 
   // Generates Google Maps Directions link

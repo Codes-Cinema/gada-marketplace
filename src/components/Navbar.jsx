@@ -1,3 +1,4 @@
+import NotificationBell from './NotificationBell';
 import React, { useState } from 'react';
 import { ShoppingBag, MapPin, User, LogOut, Package, ChevronDown, Sparkles, LogIn } from 'lucide-react';
 
@@ -36,30 +37,25 @@ export default function Navbar({
           <div
             className="location-picker"
             onClick={onOpenLocationModal}
-            title="Click to view Google Map and change delivery location"
+            title="Change delivery location"
             style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
           >
             <MapPin size={16} color={currentLocation?.isGPS ? '#16A34A' : '#0B4FD8'} />
             <span style={{ fontWeight: '700', color: '#0F172A', maxWidth: '170px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {currentLocation?.isGPS ? (currentLocation?.shortName || currentLocation?.name) : (currentLocation?.name || 'Locating Area...')}
             </span>
-            <span
-              style={{
-                fontSize: '10px',
-                background: currentLocation?.isGPS ? '#DCFCE7' : '#EFF6FF',
-                color: currentLocation?.isGPS ? '#15803D' : '#0B4FD8',
-                padding: '2px 8px',
-                borderRadius: '12px',
-                fontWeight: '800'
-              }}
-            >
-              {currentLocation?.isGPS ? 'Google Maps' : 'Change'}
-            </span>
+            {!currentLocation?.isGPS && (
+              <span style={{ fontSize: '10px', background: '#EFF6FF', color: '#0B4FD8', padding: '2px 8px', borderRadius: '12px', fontWeight: '800' }}>
+                Change
+              </span>
+            )}
           </div>
         </div>
 
         {/* Nav Actions */}
         <div className="nav-actions" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <NotificationBell onOpen={() => setActiveTab('notifications')} />
+
           {/* Cart Button (hidden on landing page for guest visitors) */}
           {currentUser && (
             <button
