@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Phone, Mail, MapPin, ShieldCheck, Store, Bike, ShoppingBasket,
+  Phone, Mail, MapPin, ShieldCheck, Store, Bike,
   MessageCircle, FileText, Lock, Globe, SlidersHorizontal
 } from 'lucide-react';
 
@@ -14,19 +14,10 @@ const APP_ONLY_BANNERS = [
     key: 'rider-agent',
     kicker: 'For riders and market agents · one app',
     title: 'Become a Gada rider or agent',
-    text: 'Riders and agents use the same app: Gada Ride. Riders pick up orders from vendors and agents and deliver them to customers. Agents take Market Run requests, buy the items at the market and hand them to a rider. Download Gada Ride to sign up. Agents also complete verification at our office.',
+    text: 'Riders and agents use the same app: Gada Ride. Riders pick up orders from vendors and agents and deliver them to customers. Agents take shopping requests, buy the items at the market and hand them to a rider. Download Gada Ride to sign up. Agents also complete verification at our office.',
     Icon: Bike,
     background: '#047857',
     buttonColor: '#047857',
-  },
-  {
-    key: 'market-run',
-    kicker: 'For customers',
-    title: 'Market Run',
-    text: 'Send us your market list. A Gada agent buys the items at the market and a rider brings them to your door.',
-    Icon: ShoppingBasket,
-    background: '#6D28D9',
-    comingSoon: true,
   },
 ];
 
@@ -95,7 +86,7 @@ export default function Footer({
           </div>
         </div>
 
-        {/* Rider and agent banners (sign-up only in the Gada Ride app) and Market Run (coming soon) */}
+        {/* Rider and agent banner (sign-up only in the Gada Ride app) */}
         <div
           style={{
             display: 'grid',
