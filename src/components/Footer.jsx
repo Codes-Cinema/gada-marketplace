@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Phone, Mail, MapPin, Clock, ShieldCheck, Store, UserCheck, Bike,
   ExternalLink, Heart, Sparkles, CheckCircle2, ChevronRight, HelpCircle,
-  MessageCircle, FileText, Lock, Globe, Scale
+  MessageCircle, FileText, Lock, Globe
 } from 'lucide-react';
 
 export default function Footer({
@@ -312,21 +312,10 @@ export default function Footer({
                   onMouseLeave={e => e.currentTarget.style.color = '#CBD5E1'}
                 >
                   <ShieldCheck size={15} color="#10B981" />
-                  <span>Compliance & Governance</span>
+                  <span>Compliance & Company Info</span>
                 </button>
               </li>
 
-              <li>
-                <button
-                  onClick={() => onOpenLegal('dsa')}
-                  style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', textAlign: 'left' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFF'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#CBD5E1'}
-                >
-                  <Scale size={15} color="#FBBF24" />
-                  <span>Digital Services Act (DSA)</span>
-                </button>
-              </li>
             </ul>
           </div>
 
@@ -425,12 +414,6 @@ export default function Footer({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#10B981' }}>
-              <ShieldCheck size={14} /> NDPR & GDPR Certified
-            </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#60A5FA' }}>
-              <Scale size={14} /> DSA Intermediary Compliant
-            </span>
             <button
               onClick={onOpenCookieSettings}
               style={{ color: '#94A3B8', textDecoration: 'underline', cursor: 'pointer', background: 'none', border: 'none', fontSize: '12px' }}
