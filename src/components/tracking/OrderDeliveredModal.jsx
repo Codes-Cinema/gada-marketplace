@@ -22,47 +22,71 @@ export function OrderDeliveredModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-        <div className="flex flex-col items-center text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-            <CheckCircle className="text-emerald-600" size={32} />
+    <div style={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="order-delivered-title" onClick={done}>
+      <div style={styles.card} onClick={(e) => e.stopPropagation()}>
+        <div style={styles.header}>
+          <div style={styles.iconCircle}>
+            <CheckCircle color="#059669" size={32} />
           </div>
-          <h2 className="mt-4 text-xl font-extrabold text-gray-900">Order delivered</h2>
-          {orderNumber && <p className="text-sm text-gray-500">Order #{orderNumber}</p>}
+          <h2 id="order-delivered-title" style={styles.title}>Order delivered</h2>
+          {orderNumber && <p style={styles.subtitle}>Order #{orderNumber}</p>}
         </div>
 
-        <div className="mt-6 space-y-3 text-sm text-gray-700">
+        <div style={styles.details}>
           {riderName && (
-            <div className="flex items-center gap-3">
-              <Bike size={16} className="text-orange-500" />
+            <div style={styles.row}>
+              <Bike size={16} color="#FF6B00" style={{ flexShrink: 0 }} />
               <span>Delivered by <strong>{riderName}</strong></span>
             </div>
           )}
           {destinationAddress && (
-            <div className="flex items-start gap-3">
-              <MapPin size={16} className="mt-0.5 text-orange-500" />
+            <div style={{ ...styles.row, alignItems: 'flex-start' }}>
+              <MapPin size={16} color="#FF6B00" style={{ flexShrink: 0, marginTop: 2 }} />
               <span>{destinationAddress}</span>
             </div>
           )}
           {totalAmount != null && (
-            <div className="flex justify-between border-t pt-3">
-              <span className="text-gray-500">Total paid</span>
-              <strong>{naira(totalAmount)}</strong>
+            <div style={styles.totalRow}>
+              <span style={{ color: '#64748B' }}>Total paid</span>
+              <strong style={{ color: '#0F172A' }}>{naira(totalAmount)}</strong>
             </div>
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={done}
-          className="mt-6 w-full rounded-2xl bg-[#FF6B00] py-3 font-bold text-white"
-        >
+        <button type="button" onClick={done} style={styles.button} autoFocus>
           Done
         </button>
       </div>
     </div>
   );
 }
+
+// Inline styles: this project does not include Tailwind, so utility classes would not apply.
+const styles = {
+  overlay: {
+    position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: 'rgba(15, 23, 42, 0.7)', padding: 16,
+  },
+  card: {
+    width: '100%', maxWidth: 420, background: '#FFFFFF', borderRadius: 24, padding: 24,
+    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
+  },
+  header: { display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' },
+  iconCircle: {
+    width: 64, height: 64, borderRadius: '50%', background: '#D1FAE5',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+  },
+  title: { marginTop: 16, fontSize: 20, fontWeight: 800, color: '#0F172A' },
+  subtitle: { marginTop: 4, fontSize: 14, color: '#64748B' },
+  details: { marginTop: 24, display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14, color: '#334155' },
+  row: { display: 'flex', alignItems: 'center', gap: 12 },
+  totalRow: {
+    display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #E2E8F0', paddingTop: 12, marginTop: 4,
+  },
+  button: {
+    marginTop: 24, width: '100%', padding: '12px 0', borderRadius: 16, border: 'none',
+    background: '#FF6B00', color: '#FFFFFF', fontWeight: 700, fontSize: 15, cursor: 'pointer',
+  },
+};
 
 export default OrderDeliveredModal;

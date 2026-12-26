@@ -124,8 +124,13 @@ export default function TrackOrderPage({ order, onBack }) {
 
   const firstPending = steps.findIndex((s) => !s.completed);
   const activeIndex = firstPending === -1 ? steps.length - 1 : firstPending;
-  const currentLabel = steps[activeIndex]?.label || humanize(status);
   const isCancelled = status === 'cancelled';
+  // The badge names the stage the order is at now (not the next one still to come).
+  const statusStep = steps.find((s) => s.status === status);
+  const lastDoneStep = [...steps].reverse().find((s) => s.completed);
+  const currentLabel = isCancelled
+    ? 'Cancelled'
+    : statusStep?.label || lastDoneStep?.label || humanize(status);
   const showMap = !isFinal && (status === 'on_the_way' || (rider && (rider.lat || rider.current_location)));
 
   return (
