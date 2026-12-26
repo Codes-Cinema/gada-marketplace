@@ -68,7 +68,7 @@ export default function CategoryStoresPage({ groupId, currentUser, currentLocati
           onClick={onOpenLocationModal}
           style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'none', border: 'none', padding: 0, color: '#64748B', fontSize: '14px', cursor: 'pointer', fontFamily: 'inherit', marginBottom: '24px' }}
         >
-          <MapPin size={14} /> {currentLocation?.name ? `Near ${currentLocation.shortName || currentLocation.name}` : 'Set your area to see the closest stores'}
+          <MapPin size={14} /> {currentLocation?.name && currentLocation.id !== 'loc-default' ? `Near ${currentLocation.shortName || currentLocation.name}` : 'Set your area to see the closest stores'}
         </button>
 
         {state.loading && <div style={box}>Loading {cat.plural}...</div>}

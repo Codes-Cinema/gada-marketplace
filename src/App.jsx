@@ -50,10 +50,12 @@ export default function App() {
   // guests, the site falls back to asking visitors to sign in.
   const [guestCanBrowse, setGuestCanBrowse] = useState(false);
   const [guestBrowsing, setGuestBrowsing] = useState(false);
-  // Homepage category page (food, pharmacy, market-run, groceries) and a store a
-  // guest clicked, opened for them once they sign in.
+  // Homepage category page (food, pharmacy, market-run, groceries). Guests can open
+  // stores; a store the server would not show them, or an item they tried to add,
+  // is picked up again once they sign in.
   const [categoryGroup, setCategoryGroup] = useState('food');
   const [pendingStore, setPendingStore] = useState(null);
+  const [pendingItem, setPendingItem] = useState(null);
   useEffect(() => {
     if (currentUser || apiClient.getToken()) return;
     let alive = true;
@@ -182,6 +184,7 @@ export default function App() {
       window.location.hash = '';
       if (!apiClient.getToken()) {
         handleOpenAuth('login', 'Sign in or create an account to see this store and its menu.');
+        setPendingStore({ slug: key });
       } else {
         showToast('We could not open that store. It may no longer be on Gada.');
       }
@@ -242,6 +245,7 @@ export default function App() {
 
   const handleOpenAuth = (mode = 'login', message = '') => {
     setPendingStore(null);
+    setPendingItem(null);
     setAuthMode(mode);
     setAuthPromptMessage(message);
     setIsAuthModalOpen(true);
@@ -254,12 +258,8 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
-  // Stores on a category page: guests sign in first, then the store opens.
-  const handleCategoryStoreClick = (vendor) => {
-    if (currentUser) { openStore(vendor); return; }
-    handleOpenAuth('login', `Sign in or create an account to see ${vendor.name} and order.`);
-    setPendingStore(vendor);
-  };
+  // Anyone can open a store from a category page; sign-in is asked for when they add an item.
+  const handleCategoryStoreClick = (vendor) => openStore(vendor);
 
   const handleOpenLegal = (doc = 'terms') => {
     setLegalModalDoc(doc);
@@ -272,9 +272,18 @@ export default function App() {
   };
 
   // Guests can look around; signing in is needed from the cart onwards.
+  // After a guest signs in, add the item they were trying to order.
+  useEffect(() => {
+    if (!currentUser || !pendingItem) return;
+    const item = pendingItem;
+    setPendingItem(null);
+    addToCart(item).then((added) => { if (added) showToast(`Added "${item.name}" to your cart`); });
+  }, [currentUser, pendingItem]);
+
   const handleAddToCart = async (item) => {
     if (!currentUser) {
-      handleOpenAuth('register', `Sign in or create an account to add "${item.name}" to your cart.`);
+      handleOpenAuth('register', `Sign in or create an account to order "${item.name}".`);
+      setPendingItem(item);
       return;
     }
     const added = await addToCart(item);
@@ -570,9 +579,10 @@ export default function App() {
         onSuccess={async (user, welcomeMsg) => {
           showToast(welcomeMsg || `Welcome, ${user.name}! 👋`);
           if (pendingStore) {
-            openStore(pendingStore);
+            window.location.hash = `store-${pendingStore.slug || pendingStore.id}`;
             setPendingStore(null);
           }
+
           await syncDeviceLocation();
         }}
       />

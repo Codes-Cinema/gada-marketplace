@@ -1,10 +1,43 @@
 import React from 'react';
 import {
-  Phone, Mail, MapPin, ShieldCheck, Store,
+  Phone, Mail, MapPin, ShieldCheck, Store, Bike, ShoppingBasket,
   MessageCircle, FileText, Lock, Globe, SlidersHorizontal
 } from 'lucide-react';
 
-import { GADA_APP_LIST } from '../data/gadaApps';
+import { GADA_APPS, GADA_APP_LIST } from '../data/gadaApps';
+
+const RIDE_APP = GADA_APPS.ride;
+
+// Riders and agents register only in the Gada Ride app. Wording follows the app's role descriptions.
+const APP_ONLY_BANNERS = [
+  {
+    key: 'rider',
+    kicker: 'For riders',
+    title: 'Ride with Gada',
+    text: 'Pick up completed orders from vendors and agents and deliver them safely to customers. Register in the Gada Ride app.',
+    Icon: Bike,
+    background: '#047857',
+    buttonColor: '#047857',
+  },
+  {
+    key: 'agent',
+    kicker: 'For market agents',
+    title: 'Become a Gada agent',
+    text: 'Receive Market Run requests, buy the items at the market and hand them to a rider for delivery. Register in the Gada Ride app, then complete your verification at our office.',
+    Icon: ShoppingBasket,
+    background: '#EA580C',
+    buttonColor: '#C2410C',
+  },
+  {
+    key: 'market-run',
+    kicker: 'For customers',
+    title: 'Market Run',
+    text: 'Send us your market list. A Gada agent buys the items at the market and a rider brings them to your door.',
+    Icon: ShoppingBasket,
+    background: '#6D28D9',
+    comingSoon: true,
+  },
+];
 
 export default function Footer({
   onOpenLegal,
@@ -13,44 +46,35 @@ export default function Footer({
 }) {
   return (
     <>
-    <footer
-      style={{
-        background: 'linear-gradient(180deg, #0B132B 0%, #070B19 100%)',
-        color: '#E2E8F0',
-        paddingTop: '64px',
-        paddingBottom: '32px',
-        marginTop: 'auto',
-        borderTop: '1px solid rgba(255,255,255,0.08)',
-        width: '100%'
-      }}
-    >
+    {/* Partner sections sit on the light page background, above the dark footer */}
+    <section style={{ width: '100%', background: '#F8FAFC', borderTop: '1px solid #E2E8F0', padding: '48px 0', marginTop: 'auto' }}>
       <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 32px' }}>
         {/* Top Partner CTA Banner */}
         <div
           style={{
-            background: 'linear-gradient(135deg, rgba(11,79,216,0.3) 0%, rgba(255,107,0,0.2) 100%)',
-            border: '1px solid rgba(255,255,255,0.12)',
+            background: '#0B4FD8',
+            border: 'none',
             borderRadius: '24px',
             padding: '28px 36px',
-            marginBottom: '56px',
+            marginBottom: '20px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '24px',
-            boxShadow: '0 12px 36px rgba(0,0,0,0.3)'
+            boxShadow: '0 10px 28px rgba(11,79,216,0.18)'
           }}
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '12px', color: '#CBD5E1', fontWeight: '600' }}>
+              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.8)', fontWeight: '600' }}>
                 For businesses
               </span>
             </div>
             <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#FFF' }}>
               Sell on Gada
             </h3>
-            <p style={{ fontSize: '13px', color: '#94A3B8', marginTop: '4px' }}>
+            <p style={{ fontSize: '13px', color: '#DBEAFE', marginTop: '4px' }}>
               Own a restaurant, pharmacy or shop? List your items for free and we'll handle delivery.
             </p>
           </div>
@@ -59,8 +83,8 @@ export default function Footer({
             <button
               onClick={() => onOpenPartnerRegistration('vendor')}
               style={{
-                background: '#0B4FD8',
-                color: '#FFF',
+                background: '#FFFFFF',
+                color: '#0B4FD8',
                 border: 'none',
                 padding: '12px 22px',
                 borderRadius: '14px',
@@ -70,7 +94,7 @@ export default function Footer({
                 alignItems: 'center',
                 gap: '8px',
                 cursor: 'pointer',
-                boxShadow: '0 4px 16px rgba(11,79,216,0.4)',
+                boxShadow: '0 4px 14px rgba(15,23,42,0.15)',
                 transition: 'all 0.2s'
               }}
             >
@@ -80,6 +104,73 @@ export default function Footer({
           </div>
         </div>
 
+        {/* Rider and agent banners (sign-up only in the Gada Ride app) and Market Run (coming soon) */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr',
+            gap: '20px',
+            marginBottom: 0
+          }}
+        >
+          {APP_ONLY_BANNERS.map(({ key, kicker, title, text, Icon, background, buttonColor, comingSoon }) => (
+            <div
+              key={key}
+              style={{
+                background,
+                borderRadius: '24px',
+                padding: '28px 36px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '24px',
+                boxShadow: '0 10px 28px rgba(15,23,42,0.12)'
+              }}
+            >
+              <div style={{ flex: '1 1 420px', maxWidth: '720px' }}>
+                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.85)', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                  <Icon size={15} /> {kicker}
+                </span>
+                <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#FFF' }}>{title}</h3>
+                <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.9)', marginTop: '4px', lineHeight: 1.6 }}>{text}</p>
+              </div>
+              {comingSoon ? (
+                <span style={{ background: '#FFFFFF', color: background, padding: '10px 18px', borderRadius: '12px', fontSize: '13px', fontWeight: '800' }}>
+                  Coming soon
+                </span>
+              ) : (
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                {[['Get it on Google Play', RIDE_APP.android], ['Download on the App Store', RIDE_APP.ios]].map(([label, href]) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ background: '#FFFFFF', color: buttonColor, padding: '10px 16px', borderRadius: '12px', fontSize: '13px', fontWeight: '800', textDecoration: 'none' }}
+                  >
+                    {label}
+                  </a>
+                ))}
+              </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <footer
+      style={{
+        background: 'linear-gradient(180deg, #0B132B 0%, #070B19 100%)',
+        color: '#E2E8F0',
+        paddingTop: '64px',
+        paddingBottom: '32px',
+        borderTop: '1px solid rgba(255,255,255,0.08)',
+        width: '100%'
+      }}
+    >
+      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 32px' }}>
         {/* Main Footer Columns */}
         <div
           style={{
@@ -95,7 +186,7 @@ export default function Footer({
               Contact us
             </h4>
             <p style={{ fontSize: '13px', color: '#94A3B8', lineHeight: '1.6', marginBottom: '20px' }}>
-              Gada Marketplace delivers food, medicine and groceries from local stores in Nigeria.
+              Hyperlocal marketplace and on-demand delivery logistics connecting local restaurants, supermarkets, and farm markets directly to customer doorsteps with live location precision.
             </p>
 
             {/* Contact details */}
@@ -239,7 +330,7 @@ export default function Footer({
           <div>
             © {new Date().getFullYear()} <strong>Gadatech Integrated Synergy Ltd</strong>. All rights reserved.
             <span style={{ margin: '0 8px' }}>•</span>
-            Registered RC: 7357388 (CAC Nigeria)
+            Registered RC: 7357388
           </div>
 
         </div>

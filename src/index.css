@@ -1144,17 +1144,6 @@ input, textarea, select {
   padding-left: 0;
 }
 
-/* Homepage category cards: on phones show each card as a compact row
-   (photo on the left, text on the right) so the page is not one long scroll. */
-@media (max-width: 600px) {
-  .gada-groups { grid-template-columns: 1fr !important; gap: 12px !important; }
-  .gada-group-card { flex-direction: row !important; }
-  .gada-group-img { width: 116px !important; height: auto !important; min-height: 116px; flex-shrink: 0; }
-  .gada-group-img > div { top: 8px !important; left: 8px !important; font-size: 10px !important; padding: 2px 6px !important; }
-  .gada-group-body { padding: 14px !important; }
-  .gada-group-body h3 { font-size: 16px !important; margin-bottom: 4px !important; }
-  .gada-group-body p { font-size: 12.5px !important; margin-bottom: 8px !important; }
-}
 
 /* Floating FAQ button: sit lower and smaller on phones, clear of the iPhone home bar. */
 @media (max-width: 600px) {
@@ -1166,4 +1155,32 @@ input, textarea, select {
     gap: 6px !important;
   }
   .gada-faq-icon { width: 22px !important; height: 22px !important; }
+}
+
+
+
+/* Homepage category carousel: swipe or use the arrows, no visible scrollbar */
+.gada-cat-track { scrollbar-width: none; -ms-overflow-style: none; }
+.gada-cat-track::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  .gada-cat-arrow { width: 38px !important; height: 38px !important; }
+}
+
+/* Category carousel motion */
+@keyframes gadaKenBurns { from { transform: scale(1); } to { transform: scale(1.08); } }
+.gada-kenburns { animation: gadaKenBurns 9s ease-out forwards; }
+@keyframes gadaFadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.gada-fade-up > * { animation: gadaFadeUp 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+.gada-fade-up > *:nth-child(2) { animation-delay: 0.08s; }
+.gada-fade-up > *:nth-child(3) { animation-delay: 0.16s; }
+.gada-fade-up > *:nth-child(4) { animation-delay: 0.24s; }
+@keyframes gadaDotFill { from { width: 0; } to { width: 100%; } }
+.gada-reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.gada-reveal.is-in { opacity: 1; transform: none; }
+.gada-see-more svg { transition: transform 0.25s ease; }
+.gada-cat-card:hover .gada-see-more svg { transform: translateX(4px); }
+.gada-cat-arrow:hover { transform: translateY(-50%) scale(1.08) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .gada-kenburns, .gada-fade-up > * { animation: none !important; }
+  .gada-reveal { opacity: 1; transform: none; transition: none; }
 }
