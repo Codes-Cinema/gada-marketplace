@@ -113,4 +113,15 @@ export const authApi = {
   addAddress({ address, label, landmark, latitude, longitude }) {
     return apiClient.post('/account/address', { address, label, landmark, latitude, longitude });
   },
+
+  // Same endpoints as the Gada Marketplace mobile app.
+  updateAddress(id, { address, label, latitude, longitude, isDefault }) {
+    const body = { address, label, latitude, longitude };
+    if (isDefault) body.is_default = true;
+    return apiClient.put(`/account/address/${id}`, body);
+  },
+
+  deleteAddress(id) {
+    return apiClient.delete(`/account/address/${id}`);
+  },
 };

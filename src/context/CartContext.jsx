@@ -39,21 +39,12 @@ export function CartProvider({ children }) {
   const { currentUser } = useAuth();
   const [raw, setRaw] = useState(null);
   const [cartError, setCartError] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState(() => {
-    try {
-      const saved = localStorage.getItem(PROMO_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-
+  // Promo codes used to live here as a local-only feature the server never saw,
+  // so they changed the total on screen but not the amount charged. Removed;
+  // clear any code a browser still has saved.
   useEffect(() => {
-    try {
-      if (appliedPromo) localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(appliedPromo));
-      else localStorage.removeItem(PROMO_STORAGE_KEY);
-    } catch { /* storage unavailable */ }
-  }, [appliedPromo]);
+    try { localStorage.removeItem(PROMO_STORAGE_KEY); } catch { /* storage unavailable */ }
+  }, []);
 
   const reloadCart = useCallback(async () => {
     if (!currentUser) {
@@ -120,7 +111,6 @@ export function CartProvider({ children }) {
   };
 
   const clearCart = async () => {
-    setAppliedPromo(null);
     try {
       await marketplaceApi.clearCart();
     } catch (err) {
@@ -129,47 +119,22 @@ export function CartProvider({ children }) {
     setRaw(null);
   };
 
-  // Promo codes are a local, client-side feature; the marketplace API has no promo endpoint.
-  const applyPromo = (code) => {
-    const normalized = (code || '').trim().toUpperCase();
-    if (normalized === 'GADA20') {
-      const promo = { code: 'GADA20', discountPercent: 20, description: '20% Off Storewide' };
-      setAppliedPromo(promo);
-      return { success: true, message: '20% Gada Discount Applied! 🎉', promo };
-    }
-    if (normalized === 'FREEDEL') {
-      const promo = { code: 'FREEDEL', freeDelivery: true, description: 'Free Delivery on Orders' };
-      setAppliedPromo(promo);
-      return { success: true, message: 'Free Dispatch Delivery Applied! 🛵', promo };
-    }
-    return { success: false, message: 'Invalid promo code. Try GADA20 or FREEDEL' };
-  };
-
-  const removePromo = () => setAppliedPromo(null);
 
   const { cartItems, vendorGroups } = useMemo(() => adaptCart(raw), [raw]);
 
   const summary = useMemo(() => {
     const subtotal = Number(raw?.subtotal || 0);
-    let deliveryFee = Number(raw?.delivery_fee || 0);
+    const deliveryFee = Number(raw?.delivery_fee || 0);
     const serviceFee = Number(raw?.service_charge || 0);
-    let discountAmount = 0;
-    if (appliedPromo?.discountPercent) {
-      discountAmount = Math.round((subtotal * appliedPromo.discountPercent) / 100);
-    } else if (appliedPromo?.freeDelivery) {
-      discountAmount = deliveryFee;
-      deliveryFee = 0;
-    }
     return {
       subtotal,
       deliveryFee,
       serviceFee,
-      discountAmount,
-      total: Math.max(0, subtotal + deliveryFee + serviceFee - discountAmount),
+      total: subtotal + deliveryFee + serviceFee,
       vendorCount: vendorGroups.length,
       deliveryError: raw?.delivery_pricing_error || null,
     };
-  }, [raw, vendorGroups, appliedPromo]);
+  }, [raw, vendorGroups]);
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -180,14 +145,11 @@ export function CartProvider({ children }) {
         cartCount,
         vendorGroups,
         summary,
-        appliedPromo,
         cartError,
         addToCart,
         updateQuantity,
         removeItem,
         clearCart,
-        applyPromo,
-        removePromo,
         reloadCart,
       }}
     >

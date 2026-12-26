@@ -514,9 +514,6 @@ export default function CheckoutModal({ isOpen, onClose, onOpenAuth, onConfirmOr
             <SummaryRow label={`Items subtotal (${cartItems.length})`} value={naira(summary?.subtotal)} />
             <SummaryRow label="Delivery" value={naira(summary?.deliveryFee)} />
             <SummaryRow label="Marketplace handling and tech fee" value={naira(summary?.serviceFee)} />
-            {Number(summary?.discountAmount || 0) > 0 && (
-              <SummaryRow label="Discount" value={`-${naira(summary.discountAmount)}`} muted />
-            )}
             {/* Rider tip: temporarily disabled.
             <SummaryRow label="Rider tip" value={naira(riderTip)} />
             */}

@@ -63,7 +63,7 @@ export const adaptVendor = (v) => ({
   banner: v.cover_image,
   phone: v.phone,
   isFavorited: !!v.is_favorited,
-  isVerified: true,
+  isVerified: !!v.is_verified,
   menu: [],
 });
 

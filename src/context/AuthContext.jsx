@@ -11,7 +11,7 @@ const initialsOf = (name = '') =>
 export function normalizeUser(user) {
   if (!user) return null;
   const name = user.full_name || user.name || user.username || '';
-  return { ...user, name, avatar: initialsOf(name), addresses: user.addresses || [] };
+  return { ...user, name, avatar: initialsOf(name), addresses: (user.addresses || []).map((a) => ({ ...a, isDefault: a.isDefault ?? !!(a.is_default ?? a.default) })) };
 }
 
 export function AuthProvider({ children }) {
@@ -174,12 +174,28 @@ export function AuthProvider({ children }) {
     [refreshProfile]
   );
 
-  // No "default address" endpoint exists in the customer API yet, so this is local only.
-  const setDefaultAddress = useCallback((addressId) => {
-    setCurrentUser((prev) =>
-      prev ? { ...prev, addresses: prev.addresses.map((a) => ({ ...a, isDefault: a.id === addressId })) } : prev
-    );
-  }, []);
+  // Marks an address as default on the server (PUT /account/address/{id} with is_default).
+  const setDefaultAddress = useCallback(
+    async (addr) => {
+      await authApi.updateAddress(addr.id, {
+        address: addr.address,
+        label: addr.label,
+        latitude: addr.latitude,
+        longitude: addr.longitude,
+        isDefault: true,
+      });
+      return refreshProfile();
+    },
+    [refreshProfile]
+  );
+
+  const deleteAddress = useCallback(
+    async (addressId) => {
+      await authApi.deleteAddress(addressId);
+      return refreshProfile();
+    },
+    [refreshProfile]
+  );
 
   return (
     <AuthContext.Provider
@@ -205,6 +221,7 @@ export function AuthProvider({ children }) {
         refreshProfile,
         addAddress,
         setDefaultAddress,
+        deleteAddress,
       }}
     >
       {children}

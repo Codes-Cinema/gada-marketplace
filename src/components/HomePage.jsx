@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { CATEGORIES, PROMO_BANNERS, POPULAR_ITEMS, VENDORS } from '../data/marketplaceData';
-import { locationService, POPULAR_LOCATIONS } from '../services/locationService';
+import { PROMO_BANNERS } from '../data/marketplaceData';
+import { locationService } from '../services/locationService';
 import { catalogApi } from '../api';
 import { marketplaceApi } from '../api/marketplace';
 import {
@@ -9,14 +9,6 @@ import {
   Search, Check, Filter, X, ChevronDown, Loader2
 } from 'lucide-react';
 
-// Alternate images from the existing vendor list, used when a live vendor has no image.
-const fallbackFor = (i) => VENDORS[i % VENDORS.length] || {};
-const swapToFallback = (index, key) => (e) => {
-  const img = e.currentTarget;
-  if (img.dataset.fb) return;
-  img.dataset.fb = '1';
-  img.src = fallbackFor(index)[key] || '';
-};
 
 export default function HomePage({
   selectedCategory,
@@ -43,7 +35,7 @@ export default function HomePage({
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [productsData, setProductsData] = useState({ data: [], total: 0, hasMore: false });
-  const [categoryList, setCategoryList] = useState(CATEGORIES);
+  const [categoryList, setCategoryList] = useState([{ id: 'all', name: 'All', icon: '🍽️' }]);
   const [liveVendors, setLiveVendors] = useState([]);
   useEffect(() => {
     marketplaceApi.getVendors().then(setLiveVendors).catch(() => setLiveVendors([]));
@@ -597,10 +589,12 @@ export default function HomePage({
                   e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.02)';
                 }}
               >
-                <div style={{ position: 'relative', height: '140px', background: '#CBD5E1' }}>
-                  <img src={vendor.banner || fallbackFor(index).banner} alt={vendor.name} onError={swapToFallback(index, 'banner')} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <div style={{ position: 'relative', height: '140px', background: 'linear-gradient(135deg, #1E293B 0%, #334155 100%)' }}>
+                  {vendor.banner && <img src={vendor.banner} alt={vendor.name} onError={(e) => { e.currentTarget.style.display = 'none'; }} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                   <div style={{ position: 'absolute', bottom: '10px', left: '16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <img src={vendor.logo || fallbackFor(index).logo} alt="" onError={swapToFallback(index, 'logo')} style={{ width: '48px', height: '48px', borderRadius: '12px', border: '2px solid #FFF', objectFit: 'cover', background: '#FFF' }} />
+                    {vendor.logo
+                      ? <img src={vendor.logo} alt="" style={{ width: '48px', height: '48px', borderRadius: '12px', border: '2px solid #FFF', objectFit: 'cover', background: '#FFF' }} />
+                      : <span style={{ width: '48px', height: '48px', borderRadius: '12px', border: '2px solid #FFF', background: '#FF6B00', color: '#FFF', fontWeight: '800', fontSize: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{(vendor.name || '?').charAt(0).toUpperCase()}</span>}
                     <span style={{ fontSize: '15px', fontWeight: '900', color: '#FFF', textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}>
                       {vendor.name}
                     </span>
@@ -608,10 +602,14 @@ export default function HomePage({
                 </div>
 
                 <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', color: '#64748B' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#D97706', fontWeight: '800' }}>
-                    <Star size={14} fill="#D97706" /> {vendor.rating}
-                  </span>
-                  <span>&bull;</span>
+                  {Number(vendor.rating) > 0 && (
+                    <>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#D97706', fontWeight: '800' }}>
+                        <Star size={14} fill="#D97706" /> {Number(vendor.rating).toFixed(1)}
+                      </span>
+                      <span>&bull;</span>
+                    </>
+                  )}
                   <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <Clock size={14} /> {vendor.deliveryTime}
                   </span>

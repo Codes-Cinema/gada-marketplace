@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { X, Plus, Minus, Trash2, ArrowRight, Tag, ShoppingBag, Store, ShieldCheck, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
@@ -12,22 +12,10 @@ export default function CartDrawer({
     cartItems,
     vendorGroups,
     summary,
-    appliedPromo,
     updateQuantity,
     removeItem,
-    clearCart,
-    applyPromo,
-    removePromo
+    clearCart
   } = useCart();
-
-  const [promoInput, setPromoInput] = useState('');
-  const [promoMessage, setPromoMessage] = useState(null);
-
-  const handleApplyPromo = (e) => {
-    e.preventDefault();
-    if (!promoInput.trim()) return;
-    const res = applyPromo(promoInput);
-  };
 
   if (!isOpen) return null;
 
@@ -204,58 +192,6 @@ export default function CartDrawer({
                 </div>
               ))}
 
-              {/* COUPON CODE - DISABLED. Remove this comment wrapper to re-enable.
-              <div style={{ marginTop: '8px', background: '#F8FAFC', padding: '14px', borderRadius: '16px', border: '1px solid #E2E8F0' }}>
-                <form onSubmit={handleApplyPromo} style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    type="text"
-                    placeholder="Enter Promo Code (e.g. GADA20)"
-                    value={promoInput}
-                    onChange={(e) => setPromoInput(e.target.value)}
-                    style={{
-                      flex: 1,
-                      padding: '8px 12px',
-                      borderRadius: '10px',
-                      border: '1px solid #CBD5E1',
-                      fontSize: '13px',
-                      textTransform: 'uppercase'
-                    }}
-                  />
-                  <button
-                    type="submit"
-                    style={{
-                      padding: '8px 14px',
-                      borderRadius: '10px',
-                      border: 'none',
-                      background: '#0B4FD8',
-                      color: '#FFF',
-                      fontSize: '12px',
-                      fontWeight: '700',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    Apply
-                  </button>
-                </form>
-
-                {promoMessage && (
-                  <div style={{ marginTop: '8px', fontSize: '12px', color: promoMessage.success ? '#16A34A' : '#DC2626', fontWeight: '600' }}>
-                    {promoMessage.message}
-                  </div>
-                )}
-
-                {appliedPromo && (
-                  <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#DCFCE7', padding: '6px 10px', borderRadius: '8px' }}>
-                    <span style={{ fontSize: '12px', color: '#166534', fontWeight: '700' }}>
-                      ✓ {appliedPromo.code}: {appliedPromo.description}
-                    </span>
-                    <button onClick={removePromo} style={{ background: 'none', border: 'none', color: '#DC2626', fontSize: '11px', fontWeight: '700', cursor: 'pointer' }}>
-                      Remove
-                    </button>
-                  </div>
-                )}
-              </div>
-*/}
             </div>
           )}
         </div>
@@ -278,12 +214,6 @@ export default function CartDrawer({
                 <span>Platform Service Fee</span>
                 <span style={{ fontWeight: '700', color: '#0F172A' }}>₦{summary.serviceFee.toLocaleString()}</span>
               </div>
-              {summary.discountAmount > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#16A34A' }}>
-                  <span>Promotional Discount</span>
-                  <span style={{ fontWeight: '800' }}>-₦{summary.discountAmount.toLocaleString()}</span>
-                </div>
-              )}
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '16px', fontWeight: '900', color: '#0F172A', paddingTop: '8px', borderTop: '1px solid #E2E8F0' }}>
                 <span>Grand Total</span>
                 <span style={{ color: '#FF6B00' }}>₦{summary.total.toLocaleString()}</span>

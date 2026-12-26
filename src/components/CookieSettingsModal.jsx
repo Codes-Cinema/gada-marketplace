@@ -10,7 +10,7 @@ export default function CookieSettingsModal({ isOpen, onClose, onSave }) {
     return {
       necessary: true,
       functional: true,
-      analytics: true,
+      analytics: false,
       marketing: false
     };
   });
@@ -182,7 +182,7 @@ export default function CookieSettingsModal({ isOpen, onClose, onSave }) {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <div>
                   <strong style={{ fontSize: '14px', color: '#0F172A' }}>Performance & Analytics</strong>
-                  <p style={{ fontSize: '11px', color: '#64748B' }}>Helps us measure site traffic and rider dispatch bottlenecks</p>
+                  <p style={{ fontSize: '11px', color: '#64748B' }}>Not used at the moment. If we add analytics, it will only run when this is on.</p>
                 </div>
                 <label style={{ position: 'relative', display: 'inline-block', width: '44px', height: '24px', cursor: 'pointer' }}>
                   <input
@@ -229,7 +229,7 @@ export default function CookieSettingsModal({ isOpen, onClose, onSave }) {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <div>
                   <strong style={{ fontSize: '14px', color: '#0F172A' }}>Promotions & Marketing</strong>
-                  <p style={{ fontSize: '11px', color: '#64748B' }}>Tailored discounts for local restaurants and market runs</p>
+                  <p style={{ fontSize: '11px', color: '#64748B' }}>Not used at the moment. We do not use advertising cookies.</p>
                 </div>
                 <label style={{ position: 'relative', display: 'inline-block', width: '44px', height: '24px', cursor: 'pointer' }}>
                   <input

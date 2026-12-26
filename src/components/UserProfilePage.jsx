@@ -4,7 +4,7 @@ import {
   Settings, ShieldCheck, User, LogOut, CheckCircle, Clock, Trash2, Star, Phone, Mail,
   Eye, EyeOff
 } from 'lucide-react';
-import { authService } from '../services/authService';
+import { useAuth } from '../context/AuthContext';
 import OrdersPage from './OrdersPage';
 import WalletPage from './WalletPage';
 import { walletApi } from '../api/wallet';
@@ -24,6 +24,7 @@ export default function UserProfilePage({
   onUpdateUser,
   onTrackOrder
 }) {
+  const { addAddress, deleteAddress, setDefaultAddress } = useAuth();
   const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'wallet' | 'addresses' | 'settings'
   // Live wallet balance, so the header matches the Wallet tab. Refreshed when the tab changes.
   const [liveBalance, setLiveBalance] = useState(null);
@@ -39,8 +40,6 @@ export default function UserProfilePage({
       .then((r) => { setOrderCount(r.items.length); setOrdersHasMore(!!r.nextPage); })
       .catch(() => {});
   }, [activeTab]);
-  const [showTopupModal, setShowTopupModal] = useState(false);
-  const [topupAmount, setTopupAmount] = useState(10000);
   const [showBalance, setShowBalance] = useState(false);
 
   // New Address form
@@ -88,40 +87,40 @@ export default function UserProfilePage({
     );
   }
 
-  const handleTopup = () => {
-    const updated = authService.topupWallet(topupAmount);
-    if (updated) {
-      onUpdateUser(updated);
+  const [addrBusy, setAddrBusy] = useState(false);
+  const [addrError, setAddrError] = useState('');
+  const runAddressAction = async (fn) => {
+    setAddrBusy(true);
+    setAddrError('');
+    try {
+      await fn();
+      return true;
+    } catch (err) {
+      setAddrError(err.message || 'Something went wrong. Please try again.');
+      return false;
+    } finally {
+      setAddrBusy(false);
     }
-    setShowTopupModal(false);
   };
 
-  const handleAddAddress = (e) => {
+  const handleAddAddress = async (e) => {
     e.preventDefault();
     if (!addrText.trim()) return;
-
-    const updated = authService.addAddress({
-      label: addrLabel,
-      address: addrText.trim(),
-      landmark: addrLandmark.trim(),
-      isDefault: false
-    });
-    if (updated) {
-      onUpdateUser(updated);
+    const ok = await runAddressAction(() => addAddress({ label: addrLabel, address: addrText.trim(), landmark: addrLandmark.trim() }));
+    if (ok) {
+      setAddrText('');
+      setAddrLandmark('');
+      setShowAddressModal(false);
     }
-    setAddrText('');
-    setAddrLandmark('');
-    setShowAddressModal(false);
   };
 
   const handleDeleteAddress = (id) => {
-    const updated = authService.deleteAddress(id);
-    if (updated) onUpdateUser(updated);
+    if (!window.confirm('Delete this address?')) return;
+    runAddressAction(() => deleteAddress(id));
   };
 
-  const handleSetDefaultAddress = (id) => {
-    const updated = authService.setDefaultAddress(id);
-    if (updated) onUpdateUser(updated);
+  const handleSetDefaultAddress = (addr) => {
+    runAddressAction(() => setDefaultAddress(addr));
   };
 
   const orders = currentUser.orders || [];
@@ -271,6 +270,12 @@ export default function UserProfilePage({
             </button>
           </div>
 
+          {addrError && (
+            <p style={{ fontSize: '13px', color: '#DC2626', fontWeight: '600', margin: '0 0 12px' }}>{addrError}</p>
+          )}
+          {addresses.length === 0 && (
+            <p style={{ fontSize: '14px', color: '#64748B' }}>You have not saved any addresses yet.</p>
+          )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
             {addresses.map(addr => (
               <div
@@ -310,7 +315,8 @@ export default function UserProfilePage({
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #F1F5F9' }}>
                   {!addr.isDefault ? (
                     <button
-                      onClick={() => handleSetDefaultAddress(addr.id)}
+                      onClick={() => handleSetDefaultAddress(addr)}
+                      disabled={addrBusy}
                       style={{ fontSize: '12px', color: '#FF6B00', fontWeight: '700' }}
                     >
                       Set as Default
@@ -319,6 +325,7 @@ export default function UserProfilePage({
 
                   <button
                     onClick={() => handleDeleteAddress(addr.id)}
+                    disabled={addrBusy}
                     style={{ color: '#94A3B8', padding: '4px' }}
                     title="Delete Address"
                   >
@@ -390,46 +397,6 @@ export default function UserProfilePage({
         </div>
       )}
 
-      {/* Topup Modal */}
-      {showTopupModal && (
-        <div className="modal-overlay" onClick={() => setShowTopupModal(false)}>
-          <div className="modal-card" onClick={e => e.stopPropagation()} style={{ maxWidth: '400px', borderRadius: '20px', padding: '24px' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>Top Up Gada Wallet</h3>
-            <p style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-              Instant wallet funding for hassle-free order dispatch.
-            </p>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', margin: '20px 0' }}>
-              {[5000, 10000, 20000, 50000].map(amt => (
-                <button
-                  key={amt}
-                  onClick={() => setTopupAmount(amt)}
-                  style={{
-                    padding: '12px',
-                    borderRadius: '12px',
-                    border: topupAmount === amt ? '2px solid #FF6B00' : '1px solid #CBD5E1',
-                    background: topupAmount === amt ? '#FFF4EC' : '#FFF',
-                    fontWeight: '800',
-                    fontSize: '14px',
-                    color: topupAmount === amt ? '#FF6B00' : '#0F172A'
-                  }}
-                >
-                  ₦{amt.toLocaleString()}
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={handleTopup}
-              className="primary-btn"
-              style={{ width: '100%', padding: '14px', borderRadius: '12px', fontWeight: '800' }}
-            >
-              Pay ₦{topupAmount.toLocaleString()} Now
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Add Address Modal */}
       {showAddressModal && (
         <div className="modal-overlay" onClick={() => setShowAddressModal(false)}>
@@ -488,12 +455,14 @@ export default function UserProfilePage({
                 />
               </div>
 
+              {addrError && <p style={{ fontSize: '13px', color: '#DC2626', fontWeight: '600', margin: 0 }}>{addrError}</p>}
               <button
                 type="submit"
                 className="primary-btn"
+                disabled={addrBusy}
                 style={{ width: '100%', padding: '12px', marginTop: '8px' }}
               >
-                Save Delivery Address
+                {addrBusy ? 'Saving…' : 'Save Delivery Address'}
               </button>
             </form>
           </div>

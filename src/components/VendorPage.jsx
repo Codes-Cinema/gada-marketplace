@@ -107,11 +107,14 @@ export default function VendorPage({ vendor, onBack, onSelectItem, onAddToCart, 
 
       {/* Hero Banner Header */}
       <div style={{ position: 'relative', height: '260px', background: '#0F172A', overflow: 'hidden' }}>
-        <img
-          src={vendor.banner}
-          alt={vendor.name}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
-        />
+        {vendor.banner && (
+          <img
+            src={vendor.banner}
+            alt={vendor.name}
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
+          />
+        )}
         <div
           style={{
             position: 'absolute',
@@ -135,7 +138,7 @@ export default function VendorPage({ vendor, onBack, onSelectItem, onAddToCart, 
           }}
         >
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '18px' }}>
-            <img
+            {vendor.logo ? <img
               src={vendor.logo}
               alt={vendor.name}
               style={{
@@ -148,14 +151,17 @@ export default function VendorPage({ vendor, onBack, onSelectItem, onAddToCart, 
                 boxShadow: '0 8px 24px rgba(0,0,0,0.3)'
               }}
             />
+            : <span style={{ width: '84px', height: '84px', borderRadius: '20px', border: '3px solid #FFF', background: '#FF6B00', color: '#FFF', fontWeight: '900', fontSize: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{(vendor.name || '?').charAt(0).toUpperCase()}</span>}
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h1 style={{ fontSize: '26px', fontWeight: '900', letterSpacing: '-0.5px' }}>
                   {vendor.name}
                 </h1>
-                <span style={{ background: '#10B981', color: '#FFF', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <ShieldCheck size={14} /> Verified Partner
-                </span>
+                {vendor.isVerified && (
+                  <span style={{ background: '#10B981', color: '#FFF', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <ShieldCheck size={14} /> Verified
+                  </span>
+                )}
               </div>
 
               {vendor.bio && (
@@ -166,20 +172,23 @@ export default function VendorPage({ vendor, onBack, onSelectItem, onAddToCart, 
 
               {/* Vendor Badges Strip */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '13px', color: '#E2E8F0', marginTop: '8px', flexWrap: 'wrap' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#FCD34D', fontWeight: '700' }}>
-                  <Star size={15} fill="#FCD34D" /> {vendor.rating} (500+ reviews)
-                </span>
-                <span>&bull;</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Clock size={15} /> {vendor.deliveryTime || '20-30 mins'}
-                </span>
-                <span>&bull;</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <MapPin size={15} /> {vendor.address || vendor.locationName}
-                </span>
-                <span>&bull;</span>
-                <span style={{ color: '#86EFAC', fontWeight: '700' }}>
-                  Open Today: 8:00 AM - 10:00 PM
+                {Number(vendor.rating) > 0 && (
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#FCD34D', fontWeight: '700' }}>
+                    <Star size={15} fill="#FCD34D" /> {Number(vendor.rating).toFixed(1)}
+                  </span>
+                )}
+                {vendor.deliveryTime && (
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <Clock size={15} /> {vendor.deliveryTime}
+                  </span>
+                )}
+                {(vendor.address || vendor.locationName) && (
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <MapPin size={15} /> {vendor.address || vendor.locationName}
+                  </span>
+                )}
+                <span style={{ color: vendor.isOpen ? '#86EFAC' : '#FCA5A5', fontWeight: '700' }}>
+                  {vendor.hoursLabel || (vendor.isOpen ? 'Open now' : 'Closed now')}
                 </span>
               </div>
             </div>
@@ -291,11 +300,13 @@ export default function VendorPage({ vendor, onBack, onSelectItem, onAddToCart, 
                       alt={item.name}
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
-                    <div style={{ position: 'absolute', top: '10px', right: '10px' }}>
-                      <span style={{ background: 'rgba(15,23,42,0.8)', color: '#FFF', padding: '3px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700', backdropFilter: 'blur(4px)' }}>
-                        ★ {item.rating || 4.8}
-                      </span>
-                    </div>
+                    {Number(item.rating) > 0 && (
+                      <div style={{ position: 'absolute', top: '10px', right: '10px' }}>
+                        <span style={{ background: 'rgba(15,23,42,0.8)', color: '#FFF', padding: '3px 8px', borderRadius: '10px', fontSize: '11px', fontWeight: '700', backdropFilter: 'blur(4px)' }}>
+                          ★ {Number(item.rating).toFixed(1)}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>

@@ -121,4 +121,10 @@ export const apiClient = {
   post(path, body, opts) {
     return this.request(path, { ...opts, method: 'POST', body });
   },
+  put(path, body, opts) {
+    return this.request(path, { ...opts, method: 'PUT', body });
+  },
+  delete(path, opts) {
+    return this.request(path, { ...opts, method: 'DELETE' });
+  },
 };

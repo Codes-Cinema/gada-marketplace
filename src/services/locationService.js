@@ -57,8 +57,9 @@ const DEFAULT_LOCATION = {
   name: 'Current Area',
   shortName: 'Near Me',
   area: 'Local Area',
-  lat: 7.3872,
-  lng: 3.8824,
+  // Lagos, until the visitor shares their location or picks an address.
+  lat: 6.5244,
+  lng: 3.3792,
   isGPS: false,
   description: 'Auto-detecting your device location'
 };

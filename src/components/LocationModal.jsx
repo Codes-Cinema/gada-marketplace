@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, MapPin, Navigation, Compass, CheckCircle2, Search, ExternalLink, ShieldCheck } from 'lucide-react';
-import { POPULAR_LOCATIONS, locationService } from '../services/locationService';
+import { locationService } from '../services/locationService';
+import { placesEnabled, createSessionToken, fetchPlaceSuggestions, resolvePlace } from '../services/googlePlaces';
 
 export default function LocationModal({
   isOpen,
@@ -15,17 +16,57 @@ export default function LocationModal({
   const [isDetectingGPS, setIsDetectingGPS] = useState(false);
   const [gpsError, setGpsError] = useState('');
   const [activeCoords, setActiveCoords] = useState({
-    lat: currentLocation?.lat || 7.3582,
-    lng: currentLocation?.lng || 3.8643
+    lat: currentLocation?.lat || 6.5244,
+    lng: currentLocation?.lng || 3.3792
   });
+
+  // Address search: Google suggestions, limited to Nigeria.
+  const canSearch = placesEnabled();
+  const [results, setResults] = useState([]);
+  const [searching, setSearching] = useState(false);
+  const tokenRef = useRef(null);
+  useEffect(() => {
+    const q = searchFilter.trim();
+    if (!canSearch || q.length < 3) { setResults([]); return; }
+    let cancelled = false;
+    setSearching(true);
+    const t = setTimeout(async () => {
+      try {
+        if (!tokenRef.current) tokenRef.current = await createSessionToken();
+        const list = (await fetchPlaceSuggestions(q, tokenRef.current)).slice(0, 6);
+        if (!cancelled) setResults(list);
+      } catch {
+        if (!cancelled) setResults([]);
+      } finally {
+        if (!cancelled) setSearching(false);
+      }
+    }, 300);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [searchFilter, canSearch]);
 
   if (!isOpen) return null;
 
-  const filteredLocations = POPULAR_LOCATIONS.filter(loc =>
-    loc.name.toLowerCase().includes(searchFilter.toLowerCase()) ||
-    loc.area.toLowerCase().includes(searchFilter.toLowerCase()) ||
-    loc.description.toLowerCase().includes(searchFilter.toLowerCase())
-  );
+  const handlePickResult = async (r) => {
+    try {
+      const place = await resolvePlace(r.prediction);
+      tokenRef.current = null; // selection ends the billing session
+      setSearchFilter('');
+      setResults([]);
+      handlePickLocation({
+        id: `place-${place.latitude.toFixed(5)}-${place.longitude.toFixed(5)}`,
+        name: place.label,
+        shortName: place.label.split(',')[0],
+        area: '',
+        description: place.label,
+        lat: place.latitude,
+        lng: place.longitude,
+        isGPS: false,
+      });
+    } catch {
+      setGpsError('We could not open that address. Please try another.');
+    }
+  };
+
 
   const handleDetectGPS = async () => {
     setIsDetectingGPS(true);
@@ -168,14 +209,14 @@ export default function LocationModal({
         </div>
 
         {/* Search bar */}
-        <div style={{ padding: '16px 22px 10px', background: '#F8FAFC' }}>
+        <div style={{ padding: '16px 22px 10px', background: '#F8FAFC', display: canSearch || gpsError ? 'block' : 'none' }}>
           {gpsError && (
             <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#B91C1C', padding: '8px 12px', borderRadius: '10px', fontSize: '12px', marginBottom: '10px' }}>
               ⚠️ {gpsError}
             </div>
           )}
 
-          <div style={{ position: 'relative' }}>
+          <div style={{ position: 'relative', display: canSearch ? 'block' : 'none' }}>
             <Search size={16} color="#94A3B8" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
@@ -196,6 +237,23 @@ export default function LocationModal({
 
         {/* Location List */}
         <div style={{ padding: '8px 22px 20px', maxHeight: '250px', overflowY: 'auto' }}>
+          {searchFilter.trim().length >= 3 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '16px' }}>
+              {searching && results.length === 0 && <span style={{ fontSize: '13px', color: '#64748B' }}>Searching…</span>}
+              {!searching && results.length === 0 && <span style={{ fontSize: '13px', color: '#64748B' }}>No matching addresses.</span>}
+              {results.map((r) => (
+                <button
+                  key={r.label}
+                  type="button"
+                  onClick={() => handlePickResult(r)}
+                  style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', background: '#FFF', cursor: 'pointer', textAlign: 'left', fontSize: '13px', color: '#0F172A', fontFamily: 'inherit' }}
+                >
+                  <MapPin size={15} color="#FF6B00" style={{ flexShrink: 0 }} />
+                  <span>{r.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
           {savedAddresses.length > 0 && (
             <>
               <span style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>
@@ -228,68 +286,6 @@ export default function LocationModal({
             </>
           )}
 
-          <span style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block', marginBottom: '8px' }}>
-            Quick Select Verified Delivery Hubs
-          </span>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {filteredLocations.map(loc => {
-              const isSelected = currentLocation?.id === loc.id || currentLocation?.name === loc.name;
-              return (
-                <div
-                  key={loc.id}
-                  onClick={() => handlePickLocation(loc)}
-                  style={{
-                    padding: '10px 14px',
-                    borderRadius: '12px',
-                    border: isSelected ? '2px solid #0B4FD8' : '1px solid #E2E8F0',
-                    background: isSelected ? '#EFF6FF' : '#FFF',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    transition: 'all 0.15s'
-                  }}
-                  onMouseEnter={e => !isSelected && (e.currentTarget.style.background = '#F8FAFC')}
-                  onMouseLeave={e => !isSelected && (e.currentTarget.style.background = '#FFF')}
-                >
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                    <div
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '50%',
-                        background: isSelected ? '#0B4FD8' : '#F1F5F9',
-                        color: isSelected ? '#FFF' : '#64748B',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginTop: '2px',
-                        fontSize: '13px'
-                      }}
-                    >
-                      {loc.id === 'loc-all' ? '🌐' : <MapPin size={15} />}
-                    </div>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '13px', fontWeight: '800', color: '#0F172A' }}>
-                          {loc.name}
-                        </span>
-                        <span style={{ fontSize: '10px', background: '#E2E8F0', padding: '1px 6px', borderRadius: '6px', fontWeight: '700', color: '#475569' }}>
-                          {loc.area}
-                        </span>
-                      </div>
-                      <span style={{ fontSize: '11px', color: '#64748B', marginTop: '1px', display: 'block' }}>
-                        {loc.description}
-                      </span>
-                    </div>
-                  </div>
-
-                  {isSelected && <CheckCircle2 size={18} color="#0B4FD8" />}
-                </div>
-              );
-            })}
-          </div>
         </div>
       </div>
     </div>

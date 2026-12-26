@@ -227,7 +227,7 @@ export const catalogApi = {
     };
 
     if (currentLocation) {
-      const distance = locationService.getDistanceKm(currentLocation.lat, currentLocation.lng, enriched.lat || 7.3872, enriched.lng || 3.8824);
+      const distance = enriched.lat != null && enriched.lng != null ? locationService.getDistanceKm(currentLocation.lat, currentLocation.lng, enriched.lat, enriched.lng) : null;
       enriched.distance = distance;
       enriched.deliveryTime = locationService.estimateDeliveryTime(distance);
       enriched.deliveryFee = locationService.calculateDeliveryFee(distance);

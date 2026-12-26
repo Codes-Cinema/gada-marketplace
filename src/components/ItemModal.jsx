@@ -15,39 +15,17 @@ export default function ItemModal({
   onSelectItem
 }) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [selectedVariant, setSelectedVariant] = useState(
-    item?.variants?.[0] || { id: 'var-reg', name: 'Regular Portion', priceDiff: 0, inStock: true }
-  );
-  const [selectedAddons, setSelectedAddons] = useState([]);
   const [specialInstructions, setSpecialInstructions] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [isCopied, setIsCopied] = useState(false);
 
-  // Gallery images fallback
-  const images = item?.images && item.images.length > 0 ? item.images : [
-    item?.image || '',
-    'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
-    'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80'
-  ];
+  // Only the item's own pictures. Portion sizes and add-ons are not offered:
+  // the server has no options for them, so we do not show any.
+  const images = item?.images?.length ? item.images : (item?.image ? [item.image] : []);
 
-  // Variants list fallback
-  const variants = item?.variants || [
-    { id: 'var-reg', name: 'Regular Portion', priceDiff: 0, inStock: true },
-    { id: 'var-lrg', name: 'Large Portion (+30% More)', priceDiff: 800, inStock: true },
-    { id: 'var-jmb', name: 'Jumbo Feast Pack', priceDiff: 1800, inStock: true }
-  ];
-
-  // Addons list fallback
-  const addons = item?.addons || [
-    { name: 'Extra Portion Sauce / Pepper', price: 250 },
-    { name: 'Bottled Spring Water (75cl)', price: 300 },
-    { name: 'Chilled Hibiscus Zobo (500ml)', price: 700 }
-  ];
-
-  const distance = item?.distance || (currentLocation ? locationService.getDistanceKm(currentLocation.lat, currentLocation.lng, item?.lat || 7.3872, item?.lng || 3.8824) : 1.5);
-  const deliveryTime = item?.deliveryTime || locationService.estimateDeliveryTime(distance);
-  const deliveryFee = item?.deliveryFee || locationService.calculateDeliveryFee(distance);
+  const hasCoords = currentLocation?.lat != null && item?.lat != null && item?.lng != null;
+  const distance = item?.distance ?? (hasCoords ? locationService.getDistanceKm(currentLocation.lat, currentLocation.lng, item.lat, item.lng) : null);
 
   // Fetch related products
   useEffect(() => {
@@ -58,26 +36,14 @@ export default function ItemModal({
     }
   }, [item?.id, item?.category]);
 
-  const toggleAddon = (addon) => {
-    if (selectedAddons.some(a => a.name === addon.name)) {
-      setSelectedAddons(selectedAddons.filter(a => a.name !== addon.name));
-    } else {
-      setSelectedAddons([...selectedAddons, addon]);
-    }
-  };
-
-  const basePrice = item.price + (selectedVariant?.priceDiff || 0);
-  const addonsTotal = selectedAddons.reduce((sum, a) => sum + a.price, 0);
-  const unitPrice = basePrice + addonsTotal;
-  const totalPrice = unitPrice * quantity;
+  const basePrice = item.price;
+  const totalPrice = basePrice * quantity;
 
   const handleAdd = () => {
     onAddToCart({
       ...item,
       quantity,
-      selectedVariant,
-      selectedAddons,
-      specialInstructions,
+      notes: specialInstructions.trim() || undefined,
       calculatedPrice: totalPrice
     });
     onClose();
@@ -123,12 +89,7 @@ export default function ItemModal({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '12px', background: '#FFF4EC', color: '#FF6B00', fontWeight: '800', padding: '3px 10px', borderRadius: '12px', textTransform: 'uppercase' }}>
-              Product Detail Page (PDP)
-            </span>
-            <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>
-              SKU: {item.sku || `GADA-${item.id.toUpperCase()}`}
-            </span>
+            <span style={{ fontSize: '14px', color: '#0F172A', fontWeight: '700' }}>{item.vendor}</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -181,25 +142,13 @@ export default function ItemModal({
             />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(15,23,42,0.6) 0%, transparent 50%)' }} />
 
-            {/* Stock status badge */}
-            <div style={{ position: 'absolute', top: '16px', left: '16px' }}>
-              <span
-                style={{
-                  background: 'rgba(16, 185, 129, 0.95)',
-                  color: '#FFF',
-                  padding: '4px 10px',
-                  borderRadius: '20px',
-                  fontSize: '11px',
-                  fontWeight: '800',
-                  backdropFilter: 'blur(4px)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px'
-                }}
-              >
-                <Check size={12} strokeWidth={3} /> In Stock (Available for Instant Dispatch)
-              </span>
-            </div>
+            {item.vendorOpen === false && (
+              <div style={{ position: 'absolute', top: '16px', left: '16px' }}>
+                <span style={{ background: 'rgba(15, 23, 42, 0.85)', color: '#FFF', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '700' }}>
+                  Store closed
+                </span>
+              </div>
+            )}
 
             {/* Price Badge on Image */}
             <div style={{ position: 'absolute', bottom: '16px', left: '20px', color: '#FFF' }}>
@@ -253,10 +202,15 @@ export default function ItemModal({
                   {item.name}
                 </h1>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', fontSize: '13px' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#D97706', fontWeight: '700' }}>
-                    <Star size={14} fill="#D97706" /> {item.rating || 4.8} ({item.reviewsCount || 120}+ reviews)
-                  </span>
-                  <span style={{ color: '#CBD5E1' }}>•</span>
+                  {Number(item.rating) > 0 && (
+                    <>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#D97706', fontWeight: '700' }}>
+                        <Star size={14} fill="#D97706" /> {Number(item.rating).toFixed(1)}
+                        {Number(item.reviewsCount) > 0 && ` (${item.reviewsCount} reviews)`}
+                      </span>
+                      <span style={{ color: '#CBD5E1' }}>•</span>
+                    </>
+                  )}
                   <span style={{ color: '#0B4FD8', fontWeight: '700' }}>{item.category.toUpperCase()}</span>
                 </div>
               </div>
@@ -308,7 +262,7 @@ export default function ItemModal({
                     <MapPin size={12} />
                     {item.locationName && (<><span>{item.locationName}</span>
                     <span>•</span></>)}
-                    <span style={{ color: '#0B4FD8', fontWeight: '700' }}>{distance} km away</span>
+                    {distance != null && <span style={{ color: '#0B4FD8', fontWeight: '700' }}>{Number(distance).toFixed(1)} km away</span>}
                   </div>
                 </div>
               </div>
@@ -348,110 +302,10 @@ export default function ItemModal({
               )}
             </div>
 
-            {/* Variant Selector (Portion/Size) */}
-            <div style={{ marginTop: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
-                  Select Portion / Variant
-                </span>
-                <span style={{ fontSize: '11px', color: '#64748B', fontWeight: '600' }}>Required (Pick 1)</span>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {variants.map(variant => {
-                  const isSelected = selectedVariant.id === variant.id;
-                  return (
-                    <div
-                      key={variant.id}
-                      onClick={() => setSelectedVariant(variant)}
-                      style={{
-                        padding: '12px 16px',
-                        borderRadius: '12px',
-                        border: isSelected ? '2px solid #FF6B00' : '1px solid #E2E8F0',
-                        background: isSelected ? '#FFF8F4' : '#FFF',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        transition: 'all 0.15s'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div
-                          style={{
-                            width: '18px',
-                            height: '18px',
-                            borderRadius: '50%',
-                            border: isSelected ? '5px solid #FF6B00' : '2px solid #CBD5E1',
-                            background: '#FFF'
-                          }}
-                        />
-                        <span style={{ fontSize: '13px', fontWeight: '700', color: '#0F172A' }}>
-                          {variant.name}
-                        </span>
-                      </div>
-                      <span style={{ fontSize: '13px', fontWeight: '800', color: isSelected ? '#FF6B00' : '#475569' }}>
-                        {variant.priceDiff > 0 ? `+₦${variant.priceDiff.toLocaleString()}` : 'Base Price'}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Addons / Side Items */}
-            {addons.length > 0 && (
-              <div style={{ marginTop: '24px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '14px', fontWeight: '800', color: '#0F172A' }}>
-                    Optional Add-ons & Drinks
-                  </span>
-                  <span style={{ fontSize: '11px', color: '#64748B' }}>Customize your meal</span>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {addons.map((addon, idx) => {
-                    const isChecked = selectedAddons.some(a => a.name === addon.name);
-                    return (
-                      <div
-                        key={idx}
-                        onClick={() => toggleAddon(addon)}
-                        style={{
-                          padding: '12px 16px',
-                          borderRadius: '12px',
-                          border: isChecked ? '2px solid #0B4FD8' : '1px solid #E2E8F0',
-                          background: isChecked ? '#EFF6FF' : '#FFF',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between'
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => {}}
-                            style={{ accentColor: '#0B4FD8', width: '16px', height: '16px' }}
-                          />
-                          <span style={{ fontSize: '13px', fontWeight: '600', color: '#0F172A' }}>
-                            {addon.name}
-                          </span>
-                        </div>
-                        <span style={{ fontSize: '13px', fontWeight: '800', color: '#0B4FD8' }}>
-                          +₦{addon.price.toLocaleString()}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
             {/* Special Instructions */}
             <div style={{ marginTop: '20px' }}>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#0F172A', marginBottom: '6px' }}>
-                Special Instructions for the Kitchen / Vendor
+                Note for the store (optional)
               </label>
               <textarea
                 rows={2}
