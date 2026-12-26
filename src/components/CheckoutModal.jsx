@@ -206,9 +206,10 @@ export default function CheckoutModal({ isOpen, onClose, onOpenAuth, onConfirmOr
       onConfirmOrder({
         paymentMethod: 'wallet', // every order is settled from the Gada wallet
         paymentReference: res.payment_reference,
+        orders: res.orders || [],
         address: selectedAddress.address,
         deliveryNotes: deliveryNotes.trim(),
-        totalPaid: total,
+        totalPaid: res.amount != null ? Number(res.amount) : total, // the amount the server charged
         // riderTip, // Rider tip is disabled for now.
         customerName: currentUser?.name || 'Customer',
         customerPhone: currentUser?.phone || '',

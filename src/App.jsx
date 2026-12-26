@@ -24,8 +24,8 @@ import NotificationsPage from './components/NotificationsPage';
 import { useAuth } from './context/AuthContext';
 import { useCart } from './context/CartContext';
 import { locationService } from './services/locationService';
-import { orderApi, vendorApi, catalogApi } from './api';
-import { VENDORS, POPULAR_ITEMS } from './data/marketplaceData';
+import { vendorApi, catalogApi } from './api';
+import { marketplaceApi } from './api/marketplace';
 
 export default function App() {
   const { currentUser, logout, updateProfile } = useAuth();
@@ -138,18 +138,39 @@ export default function App() {
     }
   }, [currentUser]);
 
-  // Sync URL hash routing (e.g. #store-v1, #orders-GADA-8291)
+  // Loads a store by its slug or id: the store details and its live menu.
+  const loadVendor = async (key) => {
+    const stillWanted = () => decodeURIComponent(window.location.hash.replace('#store-', '')) === key;
+    try {
+      let id = key;
+      const list = await marketplaceApi.getVendors().catch(() => []);
+      const match = list.find((v) => v.slug === key || v.id === key);
+      if (match) {
+        id = match.id;
+        if (stillWanted()) setSelectedVendor((cur) => (cur && cur.id === match.id ? cur : match));
+      }
+      const full = await vendorApi.getVendorBySlug(id, locationService.getCurrentLocation());
+      if (!stillWanted()) return;
+      setSelectedVendor(full);
+      document.title = `${full.name} | Gada Marketplace`;
+    } catch (err) {
+      if (!stillWanted()) return;
+      setSelectedVendor(null);
+      setActiveTab('home');
+      window.location.hash = '';
+      showToast('We could not open that store. It may no longer be on Gada.');
+    }
+  };
+
+  // Sync URL hash routing (e.g. #store-mama-put, #orders-GADA-8291)
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '');
       if (hash.startsWith('store-')) {
-        const slug = hash.replace('store-', '');
-        const found = VENDORS.find(v => v.id === slug || v.slug === slug);
-        if (found) {
-          setSelectedVendor(found);
-          setActiveTab('vendor');
-          document.title = `${found.name} | Gada Marketplace`;
-        }
+        // Real store from the server (shared links and clicks alike), with its menu.
+        const key = decodeURIComponent(hash.replace('store-', ''));
+        setActiveTab('vendor');
+        loadVendor(key);
       } else if (hash.startsWith('orders-')) {
         const orderId = hash.replace('orders-', '');
         // The track page loads the live order itself from its id.
@@ -210,33 +231,35 @@ export default function App() {
     }
   };
 
-  const handleConfirmOrder = async (orderDetails) => {
-    try {
-      const createdOrder = await orderApi.createOrder({
-        customerName: orderDetails.customerName,
-        customerPhone: orderDetails.customerPhone,
-        items: cartItems,
-        vendorGroups: orderDetails.vendorGroups,
-        total: orderDetails.totalPaid,
-        address: orderDetails.address,
-        deliveryNotes: orderDetails.deliveryNotes,
-        paymentMethod: orderDetails.paymentMethod,
-        paymentReference: orderDetails.paymentReference,
-        riderTip: orderDetails.riderTip,
-        storeName: cartItems[0]?.vendor || 'Bodija Market Hub',
-        storeLocation: cartItems[0]?.locationName || 'Bodija Central Hub'
-      });
+  // Called after the server has placed and paid the order: show the real order(s) it returned.
+  const handleConfirmOrder = (orderDetails) => {
+    const orders = Array.isArray(orderDetails.orders) ? orderDetails.orders : [];
+    const first = orders[0] || null;
+    const numbers = orders.map((o) => o.order_number || o.orderNumber || o.id).filter(Boolean);
+    const confirmed = {
+      id: first?.id ?? null,
+      orderNumber: numbers.join(', ') || null,
+      orders,
+      customerName: orderDetails.customerName,
+      customerPhone: orderDetails.customerPhone,
+      items: cartItems,
+      total: orderDetails.totalPaid,
+      address: orderDetails.address,
+      deliveryNotes: orderDetails.deliveryNotes,
+      paymentMethod: orderDetails.paymentMethod,
+      paymentReference: orderDetails.paymentReference,
+    };
 
-      setConfirmedOrder(createdOrder);
-      setCurrentOrder(createdOrder);
-      clearCart();
-      setIsCheckoutOpen(false);
-      setIsConfirmationOpen(true);
-      showToast(`Order #${createdOrder.id} confirmed and dispatched! 🚀`);
-    } catch (err) {
-      alert('Order creation failed: ' + err.message);
-    }
+    setConfirmedOrder(confirmed);
+    if (first?.id) setCurrentOrder({ id: first.id });
+    clearCart();
+    setIsCheckoutOpen(false);
+    setIsConfirmationOpen(true);
+    showToast(numbers.length > 1
+      ? `${numbers.length} orders placed: #${numbers.join(', #')}`
+      : numbers.length ? `Order #${numbers[0]} placed` : 'Order placed');
   };
+
 
   return (
     <div className="app-viewport" style={{ width: '100%', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -457,6 +480,13 @@ export default function App() {
         order={confirmedOrder}
         onTrackOrder={(order) => {
           setIsConfirmationOpen(false);
+          if (!order?.id) {
+            // No order id came back: the order is still listed in My Orders.
+            setActiveTab('profile');
+            window.location.hash = 'profile';
+            return;
+          }
+          setCurrentOrder({ id: order.id });
           setActiveTab('track-order');
           window.location.hash = `orders-${order.id}`;
         }}
