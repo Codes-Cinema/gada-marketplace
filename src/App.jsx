@@ -27,6 +27,7 @@ import { useCart } from './context/CartContext';
 import { locationService } from './services/locationService';
 import { vendorApi, catalogApi } from './api';
 import { marketplaceApi } from './api/marketplace';
+import { apiClient } from './api/client';
 
 export default function App() {
   const { currentUser, logout, updateProfile } = useAuth();
@@ -41,6 +42,21 @@ export default function App() {
   const [selectedVendor, setSelectedVendor] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Guest browsing: visitors can see stores and menus before signing in, if the
+  // server allows it. We check once; until the server opens the store list to
+  // guests, the site falls back to asking visitors to sign in.
+  const [guestCanBrowse, setGuestCanBrowse] = useState(false);
+  const [guestBrowsing, setGuestBrowsing] = useState(false);
+  useEffect(() => {
+    if (currentUser || apiClient.getToken()) return;
+    let alive = true;
+    apiClient.get('/marketplace/vendors', undefined, { auth: false })
+      .then(() => { if (alive) setGuestCanBrowse(true); })
+      .catch(() => { if (alive) setGuestCanBrowse(false); });
+    return () => { alive = false; };
+  }, [currentUser]);
+  useEffect(() => { if (currentUser) setGuestBrowsing(false); }, [currentUser]);
 
   // Modals
   const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
@@ -160,7 +176,11 @@ export default function App() {
       setSelectedVendor(null);
       setActiveTab('home');
       window.location.hash = '';
-      showToast('We could not open that store. It may no longer be on Gada.');
+      if (!apiClient.getToken()) {
+        handleOpenAuth('login', 'Sign in or create an account to see this store and its menu.');
+      } else {
+        showToast('We could not open that store. It may no longer be on Gada.');
+      }
     }
   };
 
@@ -224,6 +244,16 @@ export default function App() {
     window.open('https://business.gadaride.com/', '_blank', 'noopener,noreferrer');
   };
 
+  // Guests can look around; signing in is needed from the cart onwards.
+  const handleAddToCart = async (item) => {
+    if (!currentUser) {
+      handleOpenAuth('register', `Sign in or create an account to add "${item.name}" to your cart.`);
+      return;
+    }
+    const added = await addToCart(item);
+    if (added) showToast(`Added "${item.name}" to your cart`);
+  };
+
   const handleProceedToCheckout = () => {
     setIsCartOpen(false);
     if (!currentUser) {
@@ -273,6 +303,7 @@ export default function App() {
           setActiveTab(tab);
           if (tab === 'home') {
             setSelectedVendor(null);
+            setGuestBrowsing(false);
             window.location.hash = '';
           }
         }}
@@ -317,8 +348,11 @@ export default function App() {
 
       {/* Main Routed Views */}
       {activeTab === 'home' && !selectedVendor && (
-        !currentUser ? (
+        !currentUser && !guestBrowsing ? (
           <ItemGroupsLanding
+            guestCanBrowse={guestCanBrowse}
+            onBrowseStores={() => setGuestBrowsing(true)}
+            onOpenFaq={() => setIsFaqOpen(true)}
             onOpenLogistics={() => openLogistics('book')}
             currentLocation={currentLocation}
             searchQuery={searchQuery}
@@ -327,11 +361,12 @@ export default function App() {
             onOpenLocationModal={() => setIsLocationModalOpen(true)}
             onOpenPartnerRegistration={handleOpenPartner}
             onSelectGroup={(group) => {
-              setSelectedCategory(group.id);
-              handleOpenAuth(
-                'register',
-                `Sign up with Google or Email to unlock menus, prices, and items in ${group.title}! 🚀`
-              );
+              if (guestCanBrowse) {
+                setGuestBrowsing(true);
+                window.scrollTo(0, 0);
+                return;
+              }
+              handleOpenAuth('register', `Sign in or create an account to see ${group.title.toLowerCase()} stores near you.`);
             }}
           />
         ) : (
@@ -349,10 +384,7 @@ export default function App() {
               window.location.hash = 'market-run';
             }}
             onNavigateToLogistics={() => openLogistics('home')}
-            onAddToCart={(item) => {
-              addToCart(item);
-              showToast(`Added "${item.name}" to basket! 🛒`);
-            }}
+            onAddToCart={handleAddToCart}
             currentLocation={currentLocation}
             onSelectLocation={handleSelectLocation}
             onOpenLocationModal={() => setIsLocationModalOpen(true)}
@@ -369,10 +401,7 @@ export default function App() {
             window.location.hash = '';
           }}
           onSelectItem={(item) => setSelectedItem(item)}
-          onAddToCart={(item) => {
-            addToCart(item);
-            showToast(`Added "${item.name}" to basket! 🛒`);
-          }}
+          onAddToCart={handleAddToCart}
           cartItems={cartItems}
         />
       )}
@@ -449,10 +478,7 @@ export default function App() {
         <ItemModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
-          onAddToCart={(item) => {
-            addToCart(item);
-            showToast(`Added "${item.name}" to cart! 🛒`);
-          }}
+          onAddToCart={handleAddToCart}
           currentLocation={currentLocation}
           onSelectVendor={(vendor) => {
             setSelectedVendor(vendor);

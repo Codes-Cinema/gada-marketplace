@@ -41,8 +41,12 @@ const FAQS = [
     a: 'Tap "Book a rider" on the home page. Enter the pickup and drop-off addresses and contacts, describe the package, then choose a vehicle from the prices shown. The fee is paid from your Gada wallet, and you can track the delivery with its tracking number.',
   },
   {
-    q: 'How can I sell on Gada or become a rider?',
-    a: 'To sell, tap "Register as a Vendor" at the bottom of the page and sign up on the Gada business page. To ride, download the Gada Rider app from Google Play or the App Store and complete your verification.',
+    q: 'How can I sell on Gada?',
+    a: 'Tap "Register as a Vendor" at the bottom of the page and sign up on the Gada business page.',
+  },
+  {
+    q: 'How do I become a rider or an agent?',
+    a: 'Riders and agents sign up in the Gada Ride app, not on this website. Download Gada Ride from Google Play or the App Store, create your account and complete your verification in the app.',
   },
 ];
 

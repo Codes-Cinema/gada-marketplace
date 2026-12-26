@@ -179,7 +179,7 @@ export default function LocationModal({
             <Search size={16} color="#94A3B8" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
-              placeholder="Search by neighborhood, street, or landmark (e.g. Bodija, Ring Road, Dugbe)..."
+              placeholder="Search by area, street or landmark (e.g. Festac, Lekki, Ikeja)"
               value={searchFilter}
               onChange={e => setSearchFilter(e.target.value)}
               style={{

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search, X, Truck } from 'lucide-react';
 import HowItWorks from './HowItWorks';
+import GoodToKnow from './GoodToKnow';
 
 const ITEM_GROUPS = [
   {
@@ -60,6 +61,9 @@ export default function ItemGroupsLanding({
   onSelectGroup,
   onOpenPartnerRegistration,
   onOpenLogistics,
+  guestCanBrowse = false,
+  onBrowseStores,
+  onOpenFaq,
   searchQuery = '',
   setSearchQuery
 }) {
@@ -70,6 +74,10 @@ export default function ItemGroupsLanding({
     const term = typeof customTerm === 'string' ? customTerm : searchInput;
     if (setSearchQuery) {
       setSearchQuery(term);
+    }
+    if (guestCanBrowse && onBrowseStores) {
+      onBrowseStores();
+      return;
     }
     if (onOpenAuth) {
       onOpenAuth(
@@ -221,7 +229,9 @@ export default function ItemGroupsLanding({
             What you can order
           </h2>
           <p style={{ fontSize: '14px', color: '#64748B', margin: '4px 0 0' }}>
-            Pick a category and sign up with your phone number to see stores near you.
+            {guestCanBrowse
+              ? 'Pick a category to see stores near you, their menus and prices.'
+              : 'Pick a category and sign up with your phone number to see stores near you.'}
           </p>
         </div>
 
@@ -387,6 +397,7 @@ export default function ItemGroupsLanding({
       </section>
 
       <HowItWorks />
+      <GoodToKnow onOpenFaq={onOpenFaq} />
     </div>
   );
 }

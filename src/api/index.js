@@ -275,7 +275,7 @@ export const vendorApi = {
       ...vendor,
       menu: menu.products.map(p => ({ ...p, vendorOpen: vendor.isOpen })),
       categories: menu.categories,
-      bio: `Merchant operating from ${vendor.address || 'Gada'}. Hygienic packaging and swift dispatch with Gada logistics.`,
+      bio: vendor.address ? `Delivers from ${vendor.address}.` : '',
       operatingHours: vendor.hoursLabel || (vendor.isOpen ? 'Open now' : 'Closed now'),
       isOpen: vendor.isOpen,
     };

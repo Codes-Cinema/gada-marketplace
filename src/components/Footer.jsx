@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Phone, Mail, MapPin, Clock, ShieldCheck, Store, UserCheck, Bike,
   ExternalLink, Heart, Sparkles, CheckCircle2, ChevronRight, HelpCircle,
-  MessageCircle, FileText, Lock, Globe
+  MessageCircle, FileText, Lock, Globe, X
 } from 'lucide-react';
+
+const RIDE_APP = {
+  android: 'https://play.google.com/store/apps/details?id=com.gadamobilepilot',
+  ios: 'https://apps.apple.com/ng/app/gada-ride/id6578456807',
+};
 
 export default function Footer({
   onOpenLegal,
@@ -11,7 +16,9 @@ export default function Footer({
   onOpenPartnerRegistration,
   onNavigateToMarketRun
 }) {
+  const [showRideApp, setShowRideApp] = useState(false);
   return (
+    <>
     <footer
       style={{
         background: 'linear-gradient(180deg, #0B132B 0%, #070B19 100%)',
@@ -148,16 +155,13 @@ export default function Footer({
               </li>
 
               <li>
-              </li>
-
-              <li>
                 <a
                   href="#rider-signup"
-                  onClick={(e) => { e.preventDefault(); alert("To join as a delivery courier, download the Gada Rider App from Google Play or Apple App Store and complete verification."); }}
+                  onClick={(e) => { e.preventDefault(); setShowRideApp(true); }}
                   style={{ color: '#CBD5E1', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
                   <Bike size={15} color="#10B981" />
-                  <span>Become a Delivery Rider</span>
+                  <span>Become a Rider or Agent</span>
                 </a>
               </li>
 
@@ -354,5 +358,41 @@ export default function Footer({
         </div>
       </div>
     </footer>
+
+    {/* Riders and agents sign up only in the Gada Ride app, not on the website */}
+    {showRideApp && (
+      <div className="modal-overlay" onClick={() => setShowRideApp(false)} style={{ zIndex: 2600 }}>
+        <div
+          className="modal-card"
+          onClick={(e) => e.stopPropagation()}
+          style={{ maxWidth: '440px', width: '92%', borderRadius: '20px', padding: '24px', position: 'relative' }}
+        >
+          <button
+            type="button"
+            onClick={() => setShowRideApp(false)}
+            aria-label="Close"
+            style={{ position: 'absolute', top: '16px', right: '16px', background: '#F1F5F9', border: 'none', width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#334155' }}
+          >
+            <X size={18} />
+          </button>
+          <span style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#ECFDF5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
+            <Bike size={24} />
+          </span>
+          <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: '0 0 8px' }}>Ride or work as an agent with Gada</h3>
+          <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, margin: '0 0 20px' }}>
+            Riders and agents sign up in the Gada Ride app, not on this website. Download the app, create your account and complete your verification there.
+          </p>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <a href={RIDE_APP.android} target="_blank" rel="noopener noreferrer" style={{ flex: '1 1 160px', textAlign: 'center', background: '#0F172A', color: '#FFFFFF', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', fontWeight: '700', textDecoration: 'none' }}>
+              Get it on Google Play
+            </a>
+            <a href={RIDE_APP.ios} target="_blank" rel="noopener noreferrer" style={{ flex: '1 1 160px', textAlign: 'center', background: '#0F172A', color: '#FFFFFF', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', fontWeight: '700', textDecoration: 'none' }}>
+              Download on the App Store
+            </a>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

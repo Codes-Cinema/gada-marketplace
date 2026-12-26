@@ -468,7 +468,7 @@ export default function UserProfilePage({
                 <input
                   type="text"
                   required
-                  placeholder="e.g. 18, Commercial Avenue, Bodija"
+                  placeholder="e.g. 12 Admiralty Way, Lekki"
                   value={addrText}
                   onChange={e => setAddrText(e.target.value)}
                   style={{ width: '100%', padding: '12px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13px' }}

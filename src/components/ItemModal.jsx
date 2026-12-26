@@ -306,8 +306,8 @@ export default function ItemModal({
                   </div>
                   <div style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                     <MapPin size={12} />
-                    <span>{item.locationName || 'Bodija Central Hub'}</span>
-                    <span>•</span>
+                    {item.locationName && (<><span>{item.locationName}</span>
+                    <span>•</span></>)}
                     <span style={{ color: '#0B4FD8', fontWeight: '700' }}>{distance} km away</span>
                   </div>
                 </div>

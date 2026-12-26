@@ -14,35 +14,35 @@ export const PROMO_BANNERS = [
   {
     id: 1,
     title: 'Market Run Errand Service',
-    subtitle: 'We buy fresh items directly from Bodija & Dugbe Markets for you!',
-    discount: '20% OFF Delivery',
+    subtitle: 'We will shop at your local market and bring your items home.',
+    discount: null,
     bgGradient: 'linear-gradient(135deg, #0B4FD8 0%, #1D4ED8 100%)',
     image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80',
     tag: 'Coming soon'
   },
   {
     id: 2,
-    title: 'Craving Hot Jollof & Suya?',
-    subtitle: 'Get authentic local buka favorites delivered closest to your doorstep',
-    discount: 'Free Delivery',
+    title: 'Craving jollof or suya?',
+    subtitle: 'Order from restaurants and bukas near you.',
+    discount: null,
     bgGradient: 'linear-gradient(135deg, #FF6B00 0%, #FF8E53 100%)',
     image: 'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?auto=format&fit=crop&w=800&q=80',
-    tag: 'Trending'
+    tag: 'Food'
   },
   {
     id: 3,
-    title: 'Hyperlocal Grocery Stockup',
-    subtitle: 'Fresh produce, spices, meats & household essentials from nearest stores',
-    discount: '₦1,500 Off Orders > ₦10k',
+    title: 'Stock up on groceries',
+    subtitle: 'Provisions and household items from supermarkets near you.',
+    discount: null,
     bgGradient: 'linear-gradient(135deg, #059669 0%, #10B981 100%)',
     image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80',
-    tag: 'Fresh Market'
+    tag: 'Groceries'
   },
   {
     id: 4,
     title: 'Send a Package',
     subtitle: 'Door-to-door delivery with live tracking. Get an instant price in seconds.',
-    discount: 'Instant Quote',
+    discount: 'See the price first',
     bgGradient: 'linear-gradient(135deg, #4338CA 0%, #6366F1 100%)',
     image: null,
     tag: 'Logistics',

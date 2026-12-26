@@ -192,9 +192,11 @@ export default function HomePage({
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '14px' }}>
-                <span style={{ fontSize: '13px', fontWeight: '800', background: '#FFF', color: '#0F172A', padding: '4px 12px', borderRadius: '12px' }}>
-                  {b.discount}
-                </span>
+                {b.discount ? (
+                  <span style={{ fontSize: '13px', fontWeight: '800', background: '#FFF', color: '#0F172A', padding: '4px 12px', borderRadius: '12px' }}>
+                    {b.discount}
+                  </span>
+                ) : <span />}
                 {b.id === 1 && (
                   <span style={{ fontSize: '12px', fontWeight: '800', background: 'rgba(255,255,255,0.25)', color: '#FFF', padding: '6px 14px', borderRadius: '12px' }}>
                     Coming soon
