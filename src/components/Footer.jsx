@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Phone, Mail, MapPin, ShieldCheck, Store,
-  MessageCircle, FileText, Lock, Globe
+  MessageCircle, FileText, Lock, Globe, SlidersHorizontal
 } from 'lucide-react';
 
 import { GADA_APP_LIST } from '../data/gadaApps';
@@ -91,6 +91,9 @@ export default function Footer({
         >
           {/* Column 1: Brand & Contact Info */}
           <div>
+            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              Contact us
+            </h4>
             <p style={{ fontSize: '13px', color: '#94A3B8', lineHeight: '1.6', marginBottom: '20px' }}>
               Gada Marketplace delivers food, medicine and groceries from local stores in Nigeria.
             </p>
@@ -175,16 +178,11 @@ export default function Footer({
               <li>
                 <button
                   onClick={onOpenCookieSettings}
-                  style={{
-                    color: '#60A5FA',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    fontWeight: '700'
-                  }}
+                  style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', textAlign: 'left' }}
+                  onMouseEnter={e => e.currentTarget.style.color = '#FFF'}
+                  onMouseLeave={e => e.currentTarget.style.color = '#CBD5E1'}
                 >
+                  <SlidersHorizontal size={15} color="#94A3B8" />
                   <span>Cookie settings</span>
                 </button>
               </li>
@@ -244,14 +242,6 @@ export default function Footer({
             Registered RC: 7357388 (CAC Nigeria)
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-            <button
-              onClick={onOpenCookieSettings}
-              style={{ color: '#94A3B8', textDecoration: 'underline', cursor: 'pointer', background: 'none', border: 'none', fontSize: '12px' }}
-            >
-              Cookie Preferences
-            </button>
-          </div>
         </div>
       </div>
     </footer>

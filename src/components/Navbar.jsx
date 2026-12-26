@@ -1,6 +1,13 @@
 import NotificationBell from './NotificationBell';
 import React, { useState } from 'react';
-import { ShoppingBag, MapPin, User, LogOut, Package, ChevronDown, Sparkles, LogIn } from 'lucide-react';
+import { ShoppingBag, MapPin, LogOut, Package, ChevronDown, LogIn, Wallet, Settings } from 'lucide-react';
+
+const PROFILE_MENU = [
+  { tab: 'orders', label: 'My Orders', Icon: Package, color: '#3B82F6' },
+  { tab: 'wallet', label: 'Wallet', Icon: Wallet, color: '#FF6B00' },
+  { tab: 'addresses', label: 'Delivery Addresses', Icon: MapPin, color: '#10B981' },
+  { tab: 'settings', label: 'Account Info', Icon: Settings, color: '#64748B' },
+];
 
 export default function Navbar({
   activeTab,
@@ -13,7 +20,8 @@ export default function Navbar({
   onOpenAuth,
   onLogout,
   currentLocation,
-  onOpenLocationModal
+  onOpenLocationModal,
+  onOpenProfile
 }) {
   const [showUserDropdown, setShowUserDropdown] = useState(false);
 
@@ -54,7 +62,7 @@ export default function Navbar({
 
         {/* Nav Actions */}
         <div className="nav-actions" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <NotificationBell onOpen={() => setActiveTab('notifications')} />
+          {currentUser && <NotificationBell onOpen={() => setActiveTab('notifications')} />}
 
           {/* Cart Button (hidden on landing page for guest visitors) */}
           {currentUser && (
@@ -132,45 +140,31 @@ export default function Navbar({
                     <div style={{ fontSize: '11px', color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis' }}>{currentUser.email}</div>
                   </div>
 
-                  <button
-                    onClick={() => { setActiveTab('profile'); setShowUserDropdown(false); }}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      borderRadius: '8px',
-                      fontSize: '13px',
-                      fontWeight: '600',
-                      color: '#334155',
-                      textAlign: 'left'
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = '#F8FAFC'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                  >
-                    <User size={15} color="#FF6B00" /> My Profile & Wallet
-                  </button>
-
-                  <button
-                    onClick={() => { setActiveTab('profile'); setShowUserDropdown(false); }}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      borderRadius: '8px',
-                      fontSize: '13px',
-                      fontWeight: '600',
-                      color: '#334155',
-                      textAlign: 'left'
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = '#F8FAFC'}
-                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                  >
-                    <Package size={15} color="#3B82F6" /> Orders & Delivery History
-                  </button>
+                  {PROFILE_MENU.map(({ tab, label, Icon, color }) => (
+                    <button
+                      key={tab}
+                      onClick={() => {
+                        if (onOpenProfile) onOpenProfile(tab); else setActiveTab('profile');
+                        setShowUserDropdown(false);
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px',
+                        borderRadius: '8px',
+                        fontSize: '13px',
+                        fontWeight: '600',
+                        color: '#334155',
+                        textAlign: 'left'
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = '#F8FAFC'}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                    >
+                      <Icon size={15} color={color} /> {label}
+                    </button>
+                  ))}
 
                   <div style={{ height: '1px', background: '#F1F5F9', margin: '4px 0' }} />
 

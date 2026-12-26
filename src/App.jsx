@@ -33,6 +33,8 @@ export default function App() {
   const { cartItems, cartCount, addToCart, clearCart } = useCart();
 
   const [activeTab, setActiveTab] = useState('home');
+  // Which profile tab to open (orders, wallet, addresses, settings); n remounts the page so a repeat click still switches.
+  const [profileNav, setProfileNav] = useState({ tab: 'orders', n: 0 });
   const [isLogisticsOpen, setIsLogisticsOpen] = useState(false);
   const [isFaqOpen, setIsFaqOpen] = useState(false);
   const [logisticsStart, setLogisticsStart] = useState('home');
@@ -304,6 +306,11 @@ export default function App() {
             window.location.hash = '';
           }
         }}
+        onOpenProfile={(tab) => {
+          setProfileNav((prev) => ({ tab, n: prev.n + 1 }));
+          setActiveTab('profile');
+          window.location.hash = 'profile';
+        }}
         cartCount={cartCount}
         onOpenCart={() => setIsCartOpen(true)}
         searchQuery={searchQuery}
@@ -435,6 +442,8 @@ export default function App() {
 
       {activeTab === 'profile' && (
         <UserProfilePage
+          key={profileNav.n}
+          initialTab={profileNav.tab}
           currentUser={currentUser}
           onOpenAuth={handleOpenAuth}
           onLogout={() => {

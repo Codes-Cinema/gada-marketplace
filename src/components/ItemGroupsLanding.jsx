@@ -209,8 +209,9 @@ export default function ItemGroupsLanding({
           </p>
         </div>
 
-        {/* The Grid of 4 Categories */}
+        {/* The grid of category cards (rows on phones, see index.css) */}
         <div
+          className="gada-groups"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
@@ -223,6 +224,7 @@ export default function ItemGroupsLanding({
             return (
               <div
                 key={group.id}
+                className="gada-group-card"
                 onClick={() => handleGroupClick(group)}
                 onMouseEnter={() => setHoveredCard(group.id)}
                 onMouseLeave={() => setHoveredCard(null)}
@@ -239,7 +241,7 @@ export default function ItemGroupsLanding({
                 }}
               >
                 {/* Image Cover Banner */}
-                <div style={{ position: 'relative', height: '150px', width: '100%', overflow: 'hidden' }}>
+                <div className="gada-group-img" style={{ position: 'relative', height: '150px', width: '100%', overflow: 'hidden' }}>
                   <img
                     src={group.image}
                     alt={group.title}
@@ -272,7 +274,7 @@ export default function ItemGroupsLanding({
                 </div>
 
                 {/* Card Content */}
-                <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                <div className="gada-group-body" style={{ padding: '20px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <h3
                     style={{
                       fontSize: '17px',

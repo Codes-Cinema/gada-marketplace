@@ -22,10 +22,11 @@ export default function UserProfilePage({
   onOpenAuth,
   onLogout,
   onUpdateUser,
-  onTrackOrder
+  onTrackOrder,
+  initialTab = 'orders'
 }) {
   const { addAddress, deleteAddress, setDefaultAddress } = useAuth();
-  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'wallet' | 'addresses' | 'settings'
+  const [activeTab, setActiveTab] = useState(initialTab); // 'orders' | 'wallet' | 'addresses' | 'settings'
   // Live wallet balance, so the header matches the Wallet tab. Refreshed when the tab changes.
   const [liveBalance, setLiveBalance] = useState(null);
   useEffect(() => {

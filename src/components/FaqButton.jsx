@@ -9,6 +9,7 @@ export default function FaqButton({ onClick, hidden }) {
       type="button"
       onClick={onClick}
       aria-label="Frequently asked questions"
+      className="gada-faq-btn"
       style={{
         position: 'fixed',
         right: 20,
@@ -29,7 +30,7 @@ export default function FaqButton({ onClick, hidden }) {
         boxShadow: '0 8px 20px rgba(15, 23, 42, 0.25)',
       }}
     >
-      <span style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <span className="gada-faq-icon" style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <HelpCircle size={16} />
       </span>
       FAQ
