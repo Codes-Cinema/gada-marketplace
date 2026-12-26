@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Search, X, Truck } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import HowItWorks from './HowItWorks';
-import GoodToKnow from './GoodToKnow';
 
 const ITEM_GROUPS = [
   {
@@ -51,6 +50,14 @@ const ITEM_GROUPS = [
     image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80',
     description: 'Rice, oil, noodles, milk, toiletries and other provisions from supermarkets near you.',
     tags: ['Cooking Vegetable Oil', 'Rice & Golden Penny Pasta', 'Indomie Noodles', 'Breakfast Cereals & Milk', 'Toiletries & Essentials']
+  },
+  {
+    id: 'package',
+    title: 'Send a Package',
+    badge: null,
+    image: 'https://images.unsplash.com/photo-1607166452427-7e4477079cb9?auto=format&fit=crop&w=800&q=80',
+    description: 'A Gada rider picks it up and delivers it anywhere in your city. You see the price before you book.',
+    action: 'Book a rider →'
   }
 ];
 
@@ -90,6 +97,10 @@ export default function ItemGroupsLanding({
   };
 
   const handleGroupClick = (group) => {
+    if (group.id === 'package' && onOpenLogistics) {
+      onOpenLogistics();
+      return;
+    }
     if (onSelectGroup) {
       onSelectGroup(group);
     } else if (onOpenAuth) {
@@ -183,55 +194,17 @@ export default function ItemGroupsLanding({
             </button>
           </form>
 
-          {/* Trending Suggestions */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexWrap: 'wrap',
-              gap: '8px',
-              marginTop: '16px',
-              fontSize: '12px',
-              color: '#64748B'
-            }}
-          >
-            <span style={{ fontWeight: '600', color: '#64748B' }}>Popular:</span>
-            {['Party Jollof Rice', 'Amala & Abula', 'Paracetamol', 'Fresh Tomatoes', 'Grilled Chicken', 'Bread'].map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => {
-                  setSearchInput(tag);
-                  handleSearchTrigger(tag);
-                }}
-                style={{
-                  background: '#FFFFFF',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '9999px',
-                  padding: '4px 12px',
-                  fontSize: '12px',
-                  fontWeight: '600',
-                  color: '#334155',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
-                }}
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
         </div>
 
         {/* Section header */}
         <div style={{ marginBottom: '20px' }}>
           <h2 style={{ fontSize: 'clamp(20px, 3vw, 24px)', fontWeight: '800', color: '#0F172A', margin: 0 }}>
-            What you can order
+            What you can do on Gada
           </h2>
           <p style={{ fontSize: '14px', color: '#64748B', margin: '4px 0 0' }}>
             {guestCanBrowse
-              ? 'Pick a category to see stores near you, their menus and prices.'
-              : 'Pick a category and sign up with your phone number to see stores near you.'}
+              ? 'Order from stores near you, or book a rider to send a package.'
+              : 'Order from stores near you, or book a rider to send a package. You sign up with your phone number.'}
           </p>
         </div>
 
@@ -239,8 +212,8 @@ export default function ItemGroupsLanding({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-            gap: '24px'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+            gap: '20px'
           }}
         >
           {ITEM_GROUPS.map((group) => {
@@ -323,7 +296,7 @@ export default function ItemGroupsLanding({
                   </p>
 
                   <span style={{ fontSize: '13px', fontWeight: '700', color: '#FF6B00' }}>
-                    {group.badge === 'Coming Soon' ? 'Coming soon' : 'Browse stores →'}
+                    {group.action || (group.badge === 'Coming Soon' ? 'Coming soon' : 'Browse stores →')}
                   </span>
 
                 </div>
@@ -331,73 +304,9 @@ export default function ItemGroupsLanding({
             );
           })}
         </div>
-        {/* Package delivery: one of the main services, so it gets its own banner */}
-        {onOpenLogistics && (
-          <div
-            className="package-banner"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '18px',
-              flexWrap: 'wrap',
-              background: '#EEF4FF',
-              border: '1px solid #C7D7FE',
-              borderRadius: '16px',
-              padding: '20px 24px',
-              margin: '40px 0 0'
-            }}
-          >
-            <span
-              style={{
-                width: '52px',
-                height: '52px',
-                borderRadius: '14px',
-                background: '#0B4FD8',
-                color: '#FFFFFF',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Truck size={26} />
-            </span>
-            <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: '0 0 4px' }}>
-                Send a package
-              </h2>
-              <p style={{ fontSize: '14px', color: '#475569', margin: 0, lineHeight: 1.5 }}>
-                A Gada rider picks it up and delivers it anywhere in your city. You see the price before you book, and you can track it all the way.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenLogistics}
-              style={{
-                background: '#0B4FD8',
-                color: '#FFFFFF',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '12px 22px',
-                fontSize: '15px',
-                fontWeight: '700',
-                cursor: 'pointer',
-                fontFamily: 'inherit',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                flexShrink: 0
-              }}
-            >
-              <Truck size={18} />
-              <span>Book a rider</span>
-            </button>
-          </div>
-        )}
       </section>
 
-      <HowItWorks />
-      <GoodToKnow onOpenFaq={onOpenFaq} />
+      <HowItWorks onOpenFaq={onOpenFaq} />
     </div>
   );
 }

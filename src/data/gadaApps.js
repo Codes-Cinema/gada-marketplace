@@ -11,7 +11,7 @@ export const GADA_APPS = {
   },
   ride: {
     name: 'Gada Ride',
-    for: 'For riders and agents',
+    for: 'For riders and agents. Register only in this app.',
     text: 'Riders and agents register only in this app, not on the website.',
     android: 'https://play.google.com/store/apps/details?id=com.gadamobilepilot',
     ios: 'https://apps.apple.com/ng/app/gada-ride/id6578456807',
