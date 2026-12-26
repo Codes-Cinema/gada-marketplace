@@ -1,21 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  Phone, Mail, MapPin, Clock, ShieldCheck, Store, UserCheck, Bike,
-  ExternalLink, Heart, Sparkles, CheckCircle2, ChevronRight, HelpCircle,
-  MessageCircle, FileText, Lock, Globe, X
+  Phone, Mail, MapPin, ShieldCheck, Store,
+  MessageCircle, FileText, Lock, Globe
 } from 'lucide-react';
 
-import { GADA_APPS, GADA_APP_LIST } from '../data/gadaApps';
-
-const RIDE_APP = GADA_APPS.ride;
+import { GADA_APP_LIST } from '../data/gadaApps';
 
 export default function Footer({
   onOpenLegal,
   onOpenCookieSettings,
-  onOpenPartnerRegistration,
-  onNavigateToMarketRun
+  onOpenPartnerRegistration
 }) {
-  const [showRideApp, setShowRideApp] = useState(false);
   return (
     <>
     <footer
@@ -133,49 +128,6 @@ export default function Footer({
               </div>
             </div>
 
-          </div>
-
-          {/* Column 2: Partners & Ecosystem */}
-          <div>
-            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Work with us
-            </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px' }}>
-              <li>
-                <button
-                  onClick={() => onOpenPartnerRegistration('vendor')}
-                  style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', textAlign: 'left', transition: 'color 0.15s' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFA000'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#CBD5E1'}
-                >
-                  <Store size={15} color="#FFA000" />
-                  <span>Register as a Vendor</span>
-                </button>
-              </li>
-
-              <li>
-                <a
-                  href="#rider-signup"
-                  onClick={(e) => { e.preventDefault(); setShowRideApp(true); }}
-                  style={{ color: '#CBD5E1', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}
-                >
-                  <Bike size={15} color="#10B981" />
-                  <span>Become a Rider or Agent (app only)</span>
-                </a>
-              </li>
-
-              <li>
-                <button
-                  onClick={onNavigateToMarketRun}
-                  style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', textAlign: 'left' }}
-                >
-                  <Sparkles size={15} color="#FBBF24" />
-                  <span>Market Run (coming soon)</span>
-                </button>
-              </li>
-
-
-            </ul>
           </div>
 
           {/* Column 3: Legal, Trust & Policies */}
@@ -304,43 +256,6 @@ export default function Footer({
       </div>
     </footer>
 
-    {/* Riders and agents sign up only in the Gada Ride app, not on the website */}
-    {showRideApp && (
-      <div className="modal-overlay" onClick={() => setShowRideApp(false)} style={{ zIndex: 2600 }}>
-        <div
-          className="modal-card"
-          onClick={(e) => e.stopPropagation()}
-          style={{ maxWidth: '440px', width: '92%', borderRadius: '20px', padding: '24px', position: 'relative' }}
-        >
-          <button
-            type="button"
-            onClick={() => setShowRideApp(false)}
-            aria-label="Close"
-            style={{ position: 'absolute', top: '16px', right: '16px', background: '#F1F5F9', border: 'none', width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#334155' }}
-          >
-            <X size={18} />
-          </button>
-          <span style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#ECFDF5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
-            <Bike size={24} />
-          </span>
-          <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: '0 0 8px' }}>Riders and agents register in the app</h3>
-          <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, margin: '0 0 8px' }}>
-            You can only register as a rider or an agent in the <strong>Gada Ride</strong> app. There is no rider or agent sign-up on this website.
-          </p>
-          <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, margin: '0 0 20px' }}>
-            Download Gada Ride, create your account and complete your verification in the app.
-          </p>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <a href={RIDE_APP.android} target="_blank" rel="noopener noreferrer" style={{ flex: '1 1 160px', textAlign: 'center', background: '#0F172A', color: '#FFFFFF', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', fontWeight: '700', textDecoration: 'none' }}>
-              Gada Ride on Google Play
-            </a>
-            <a href={RIDE_APP.ios} target="_blank" rel="noopener noreferrer" style={{ flex: '1 1 160px', textAlign: 'center', background: '#0F172A', color: '#FFFFFF', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', fontWeight: '700', textDecoration: 'none' }}>
-              Gada Ride on the App Store
-            </a>
-          </div>
-        </div>
-      </div>
-    )}
     </>
   );
 }

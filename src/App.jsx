@@ -464,10 +464,6 @@ export default function App() {
         onOpenLegal={handleOpenLegal}
         onOpenCookieSettings={() => setIsCookieSettingsOpen(true)}
         onOpenPartnerRegistration={handleOpenPartner}
-        onNavigateToMarketRun={() => {
-          setActiveTab('market-run');
-          window.location.hash = 'market-run';
-        }}
       />
 
       {/* Product Detail Page (PDP) Modal */}

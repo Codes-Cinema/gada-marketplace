@@ -42,7 +42,7 @@ const FAQS = [
   },
   {
     q: 'How can I sell on Gada?',
-    a: 'Tap "Register as a Vendor" at the bottom of the page and sign up on the Gada business page.',
+    a: 'Tap "Register as a Vendor" near the bottom of the page and sign up on the Gada business page.',
   },
   {
     q: 'How do I become a rider or an agent?',

@@ -11,7 +11,7 @@ const ITEM_GROUPS = [
     badge: 'Hot & Fresh',
     badgeColor: '#FF6B00',
     itemCount: 'Buka Dishes & Fast Bites',
-    image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
+    image: '/images/categories/food.jpg',
     description: 'Jollof, amala, pounded yam, suya, shawarma and more from restaurants and bukas near you.',
     tags: ['Party Jollof Rice', 'Amala & Abula', 'Pounded Yam', 'Grilled Chicken & Suya', 'Chicken Shawarma']
   },
@@ -23,7 +23,7 @@ const ITEM_GROUPS = [
     badge: 'Health & Care',
     badgeColor: '#0284C7',
     itemCount: 'Medicines & Wellness',
-    image: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=800&q=80',
+    image: '/images/categories/pharmacy.jpg',
     description: 'Everyday medicines, vitamins, first aid and baby care from pharmacies around you.',
     tags: ['Pain Relief & Cold Care', 'Vitamin C & Multivitamins', 'First Aid Supplies', 'Baby Diapers & Wipes', 'Wellness Essentials']
   },
@@ -35,7 +35,7 @@ const ITEM_GROUPS = [
     badge: 'Coming Soon',
     badgeColor: '#FF6B00',
     itemCount: 'Coming soon',
-    image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80',
+    image: '/images/categories/market.jpg',
     description: 'Tomatoes, pepper, yam, fish and other market items, bought for you and brought home.',
     tags: ['Fresh Tomatoes & Peppers', 'Yam Tubers', 'Smoked Fish & Meat', 'Local Cooking Spices', 'Palm Oil & Grains']
   },
@@ -47,7 +47,7 @@ const ITEM_GROUPS = [
     badge: 'Daily Groceries',
     badgeColor: '#16A34A',
     itemCount: 'Supermarket Provisions',
-    image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80',
+    image: '/images/categories/supermarket.jpg',
     description: 'Rice, oil, noodles, milk, toiletries and other provisions from supermarkets near you.',
     tags: ['Cooking Vegetable Oil', 'Rice & Golden Penny Pasta', 'Indomie Noodles', 'Breakfast Cereals & Milk', 'Toiletries & Essentials']
   },
@@ -55,7 +55,7 @@ const ITEM_GROUPS = [
     id: 'package',
     title: 'Send a Package',
     badge: null,
-    image: 'https://images.unsplash.com/photo-1607166452427-7e4477079cb9?auto=format&fit=crop&w=800&q=80',
+    image: '/images/categories/package.jpg',
     description: 'A Gada rider picks it up and delivers it anywhere in your city. You see the price before you book.',
     action: 'Book a rider →'
   }
