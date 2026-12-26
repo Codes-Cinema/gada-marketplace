@@ -93,14 +93,6 @@ export default function Footer({
         >
           {/* Column 1: Brand & Contact Info */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '16px' }}>
-              <img
-                src="/gada-marketplace-logo-white-text.png"
-                alt="Gada Marketplace"
-                style={{ height: '36px', objectFit: 'contain' }}
-              />
-            </div>
-
             <p style={{ fontSize: '13px', color: '#94A3B8', lineHeight: '1.6', marginBottom: '20px' }}>
               Hyperlocal marketplace and on-demand delivery logistics connecting local restaurants, supermarkets, and farm markets directly to customer doorsteps with live location precision.
             </p>

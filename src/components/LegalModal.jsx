@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
-import { X, FileText, Shield, Lock, Scale, CheckCircle2, Globe, Printer, ChevronRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, FileText, Shield, Lock, Scale, CheckCircle2, Globe, Printer } from 'lucide-react';
 
 export default function LegalModal({ isOpen, onClose, initialDocument = 'terms' }) {
   const [activeDoc, setActiveDoc] = useState(initialDocument); // 'terms' | 'privacy' | 'cookies' | 'compliance' | 'dsa'
+
+  // Each footer link opens its own document: follow the link that was clicked every time.
+  useEffect(() => {
+    if (isOpen) setActiveDoc(initialDocument);
+  }, [isOpen, initialDocument]);
   if (!isOpen) return null;
 
   const documents = [
@@ -49,7 +54,7 @@ export default function LegalModal({ isOpen, onClose, initialDocument = 'terms' 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <img src="/gada-marketplace-logo-white-text.png" alt="Gada Marketplace" style={{ height: '24px', objectFit: 'contain' }} />
             <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.15)', padding: '2px 8px', borderRadius: '8px', fontWeight: '800' }}>
-              Legal & Trust Center
+              {documents.find((d) => d.id === activeDoc)?.title || 'Legal'}
             </span>
           </div>
 
@@ -94,63 +99,8 @@ export default function LegalModal({ isOpen, onClose, initialDocument = 'terms' 
           </div>
         </div>
 
-        {/* Modal Layout: Sidebar + Document Content */}
+        {/* Document Content */}
         <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
-          {/* Sidebar */}
-          <div
-            style={{
-              width: '240px',
-              borderRight: '1px solid #E2E8F0',
-              background: '#F8FAFC',
-              padding: '16px 12px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '6px',
-              flexShrink: 0
-            }}
-          >
-            <span style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8', textTransform: 'uppercase', padding: '4px 10px 8px', letterSpacing: '0.5px' }}>
-              Legal Framework
-            </span>
-
-            {documents.map(doc => {
-              const isActive = activeDoc === doc.id;
-              return (
-                <button
-                  key={doc.id}
-                  onClick={() => setActiveDoc(doc.id)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    borderRadius: '12px',
-                    fontSize: '13px',
-                    fontWeight: isActive ? '800' : '600',
-                    color: isActive ? '#0B4FD8' : '#334155',
-                    background: isActive ? '#EFF6FF' : 'transparent',
-                    border: isActive ? '1px solid #BFDBFE' : '1px solid transparent',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    transition: 'all 0.15s'
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    {doc.icon}
-                    <span>{doc.title}</span>
-                  </div>
-                  {isActive && <ChevronRight size={14} color="#0B4FD8" />}
-                </button>
-              );
-            })}
-
-            <div style={{ marginTop: 'auto', padding: '12px', background: '#FFF', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '11px', color: '#64748B' }}>
-              <strong>Last Updated:</strong><br />
-              October 2026<br />
-              <span style={{ color: '#0B4FD8' }}>Version 2.4 (Active)</span>
-            </div>
-          </div>
-
           {/* Document Content View */}
           <div style={{ flex: 1, padding: '28px 36px', overflowY: 'auto', lineHeight: '1.7', color: '#334155' }}>
             {/* 1. TERMS & CONDITIONS */}
