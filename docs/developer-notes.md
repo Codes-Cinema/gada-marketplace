@@ -20,10 +20,20 @@ this repo has been deployed.
 - **Search:** search and the Trending chips open the matching category page.
 - **Visitors:** they can open stores and menus. Sign-in is asked only when
   they add an item, and the item goes into the cart after sign-in.
+- **Layout and look:** the page runs the full width of the screen. Colours
+  are limited to Gada orange and blue with greys, flat with no glows or
+  gradients. Category photos are taller.
+- **App icons and store logos:** the real Gada Marketplace, Gada Ride and
+  Gada Vendor icons (`public/images/apps/`). Store links use the Google Play
+  and Apple logos instead of written labels (`src/components/StoreIcons.jsx`).
 - **Footer:** same layout as the live site, with corrected details:
   - real store links for all three apps (in `src/data/gadaApps.js`)
   - riders and agents sign up only in the Gada Ride app
-  - no GDPR or DSA badges, and no placeholder social links
+  - a "Follow us" column with the real accounts: Instagram
+    @gadamarketplace_ and @gada.ride, TikTok @gada.ride, X @Gadaride
+  - Partners & Ecosystem lists Vendor, Rider and Store Agent separately, plus
+    Market Run marked Coming soon
+  - no GDPR or DSA badges, and no LinkedIn
 - **Other pages:** legal pages and contact details are updated.
 
 ## Server changes needed
