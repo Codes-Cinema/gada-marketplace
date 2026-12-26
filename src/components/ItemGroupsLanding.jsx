@@ -59,6 +59,7 @@ export default function ItemGroupsLanding({
   onOpenLocationModal,
   onSelectGroup,
   onOpenPartnerRegistration,
+  onOpenLogistics,
   searchQuery = '',
   setSearchQuery
 }) {
@@ -213,6 +214,19 @@ export default function ItemGroupsLanding({
             ))}
           </div>
         </div>
+
+        {onOpenLogistics && (
+          <p style={{ textAlign: 'center', fontSize: '14px', color: '#475569', margin: '-28px 0 40px' }}>
+            Need to send a package?{' '}
+            <button
+              type="button"
+              onClick={onOpenLogistics}
+              style={{ background: 'none', border: 'none', padding: 0, color: '#0B4FD8', fontWeight: '700', fontSize: '14px', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px', fontFamily: 'inherit' }}
+            >
+              Book a rider
+            </button>
+          </p>
+        )}
 
         {/* Section header */}
         <div style={{ marginBottom: '20px' }}>

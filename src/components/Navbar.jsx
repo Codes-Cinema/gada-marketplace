@@ -21,7 +21,7 @@ export default function Navbar({
     <header className="navbar">
       <div className="navbar-content">
         {/* Brand Logo & Location Tag (grouped on the left side) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div className="nav-brand-group" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <div className="brand-logo" onClick={() => setActiveTab('home')} style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
             <img
               src="/gada-marketplace-logo-transparent.png"
@@ -41,7 +41,7 @@ export default function Navbar({
             style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
           >
             <MapPin size={16} color={currentLocation?.isGPS ? '#16A34A' : '#0B4FD8'} />
-            <span style={{ fontWeight: '700', color: '#0F172A', maxWidth: '170px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <span className="location-name" style={{ fontWeight: '700', color: '#0F172A', maxWidth: '170px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {currentLocation?.isGPS ? (currentLocation?.shortName || currentLocation?.name) : (currentLocation?.name || 'Locating Area...')}
             </span>
             {!currentLocation?.isGPS && (
@@ -102,7 +102,7 @@ export default function Navbar({
                   >
                     {currentUser.avatar || 'CU'}
                   </div>
-                  <span style={{ fontSize: '13px', fontWeight: '700', color: '#0F172A', maxWidth: '100px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span className="nav-user-name" style={{ fontSize: '13px', fontWeight: '700', color: '#0F172A', maxWidth: '100px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {currentUser.name.split(' ')[0]}
                   </span>
                   <ChevronDown size={14} color="#64748B" />

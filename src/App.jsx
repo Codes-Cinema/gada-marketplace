@@ -317,6 +317,7 @@ export default function App() {
       {activeTab === 'home' && !selectedVendor && (
         !currentUser ? (
           <ItemGroupsLanding
+            onOpenLogistics={() => openLogistics('book')}
             currentLocation={currentLocation}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}

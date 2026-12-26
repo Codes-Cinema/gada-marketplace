@@ -791,6 +791,42 @@ input, textarea, select {
   .navbar-content {
     flex-wrap: wrap;
   }
+  /* Phone top bar: logo and actions on one row, delivery area full width below */
+  .navbar {
+    padding: 10px 16px;
+  }
+  .navbar-content {
+    gap: 10px;
+  }
+  .nav-brand-group {
+    display: contents !important;
+  }
+  .navbar-content .brand-logo {
+    order: 1;
+  }
+  .navbar-content .brand-logo img {
+    height: 32px !important;
+  }
+  .navbar-content .nav-actions {
+    order: 2;
+    gap: 8px !important;
+  }
+  .navbar-content .location-picker {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    border-radius: 12px;
+  }
+  .navbar-content .location-picker .location-name {
+    flex: 1;
+    min-width: 0;
+    max-width: none !important;
+  }
+}
+@media (max-width: 420px) {
+  .nav-user-name {
+    display: none;
+  }
   .search-bar-wrap {
     order: 3;
     max-width: 100%;
