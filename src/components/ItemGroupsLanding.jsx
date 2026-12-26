@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowRight, Search, X, Sparkles, Package, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, Search, X, Sparkles, Package, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { marketplaceApi } from '../api/marketplace';
+import { CATEGORY_STORE_TYPES, matchesType } from './CategoryStoresPage';
 
 const ITEM_GROUPS = [
   {
@@ -80,6 +82,133 @@ const findSearchGroup = (term) => {
   return best;
 };
 
+
+// Each category picture rotates through the real stores we have in it, taken
+// from the server. When the server does not share the store list (for example
+// with visitors who are not signed in), the category photo stays on its own.
+const ROTATE_SECONDS = 4;
+const MAX_STORES_PER_CATEGORY = 8;
+
+const storeMatchesGroup = (vendor, groupId) => matchesType(vendor, CATEGORY_STORE_TYPES[groupId]?.types || []);
+
+const pillStyle = {
+  position: 'absolute',
+  bottom: '12px',
+  left: '12px',
+  right: '12px',
+  width: 'fit-content',
+  maxWidth: 'calc(100% - 24px)',
+  background: 'rgba(15, 23, 42, 0.85)',
+  backdropFilter: 'blur(6px)',
+  color: '#FFF',
+  fontSize: '12px',
+  fontWeight: '800',
+  padding: '5px 10px',
+  borderRadius: '10px',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '8px'
+};
+
+function PhotoFill({ src, alt, animate }) {
+  return (
+    <>
+      {/* Soft blurred copy fills the space around the photo */}
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        className={animate ? 'gada-kenburns' : ''}
+        style={{ position: 'absolute', inset: '-24px', width: 'calc(100% + 48px)', height: 'calc(100% + 48px)', objectFit: 'cover', filter: 'blur(22px) brightness(0.85) saturate(1.1)' }}
+        loading="lazy"
+      />
+      {/* The whole photo, never cropped */}
+      <img
+        src={src}
+        alt={alt}
+        style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.25))' }}
+        loading="lazy"
+      />
+    </>
+  );
+}
+
+function CategoryMedia({ group, stores, step, animate }) {
+  const slides = [null, ...stores];
+  const current = slides.length > 1 ? step % slides.length : 0;
+
+  return (
+    <>
+      {slides.map((store, i) => {
+        const shown = i === current;
+        return (
+          <div
+            key={store ? `store-${store.id}` : 'category'}
+            aria-hidden={!shown}
+            style={{ position: 'absolute', inset: 0, opacity: shown ? 1 : 0, transition: 'opacity 0.9s ease', pointerEvents: 'none' }}
+          >
+            {!store && (
+              <>
+                <PhotoFill src={group.image} alt={group.title} animate={animate && shown} />
+                <div style={pillStyle}>
+                  <span>{group.icon}</span>
+                  <span>{stores.length ? `${stores.length} ${stores.length === 1 ? 'store' : 'stores'} on Gada` : group.itemCount}</span>
+                </div>
+              </>
+            )}
+            {store && (
+              <>
+                {store.banner ? (
+                  <PhotoFill src={store.banner} alt={store.name} animate={animate && shown} />
+                ) : (
+                  <>
+                    <PhotoFill src={group.image} alt="" animate={false} />
+                    <div style={{ position: 'absolute', inset: 0, background: 'rgba(15, 23, 42, 0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <div style={{ width: 'clamp(84px, 11vw, 120px)', height: 'clamp(84px, 11vw, 120px)', borderRadius: '50%', background: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0 12px 30px rgba(0,0,0,0.3)', fontSize: '40px', fontWeight: '900', color: group.badgeColor }}>
+                        {store.logo
+                          ? <img src={store.logo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+                          : (store.name || '?').trim().charAt(0).toUpperCase()}
+                      </div>
+                    </div>
+                  </>
+                )}
+                <div style={pillStyle} className={shown ? 'gada-store-pill' : ''}>
+                  {store.logo && store.banner && (
+                    <img src={store.logo} alt="" style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover', background: '#FFF' }} loading="lazy" />
+                  )}
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{store.name}</span>
+                  {store.rating > 0 && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#FDE68A' }}>
+                      <Star size={12} fill="#FDE68A" /> {store.rating.toFixed(1)}
+                    </span>
+                  )}
+                  <span style={{ fontSize: '11px', padding: '2px 7px', borderRadius: '999px', background: store.isOpen ? '#16A34A' : '#64748B' }}>
+                    {store.isOpen ? 'Open' : 'Closed'}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        );
+      })}
+
+      {/* Small markers so people can see the picture changes */}
+      {slides.length > 1 && (
+        <div style={{ position: 'absolute', top: '16px', right: '14px', display: 'flex', gap: '5px' }}>
+          {slides.map((_, i) => (
+            <span key={i} style={{ width: i === current ? '16px' : '6px', height: '6px', borderRadius: '999px', background: i === current ? '#FFF' : 'rgba(255,255,255,0.55)', transition: 'all 0.4s ease' }} />
+          ))}
+        </div>
+      )}
+
+      {/* Top Badge */}
+      <div style={{ position: 'absolute', top: '12px', left: '12px', background: group.badgeColor, color: '#FFF', fontSize: '11px', fontWeight: '800', padding: '4px 10px', borderRadius: '999px', boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
+        {group.badge}
+      </div>
+    </>
+  );
+}
+
 export default function ItemGroupsLanding({
   onOpenAuth,
   currentLocation,
@@ -105,6 +234,37 @@ export default function ItemGroupsLanding({
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
   const AUTOPLAY_MS = 6000;
+  const [storesByGroup, setStoresByGroup] = useState({});
+  const [tick, setTick] = useState(0);
+
+  // Load the real stores once, and group them by category
+  useEffect(() => {
+    let alive = true;
+    marketplaceApi.getVendors()
+      .then((list) => {
+        if (!alive) return;
+        const grouped = {};
+        ITEM_GROUPS.forEach((g) => {
+          grouped[g.id] = list
+            .filter((v) => storeMatchesGroup(v, g.id))
+            .sort((a, b) => (b.isOpen - a.isOpen) || (b.rating - a.rating))
+            .slice(0, MAX_STORES_PER_CATEGORY);
+        });
+        setStoresByGroup(grouped);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  // One clock for all the cards; each card changes a second after the one above it
+  const hasStores = Object.values(storesByGroup).some((l) => l.length > 0);
+  useEffect(() => {
+    if (!hasStores || reduceMotion) return undefined;
+    const t = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) setTick((n) => n + 1);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [hasStores, reduceMotion]);
 
   // Work out which card is centred while the visitor swipes or scrolls
   useEffect(() => {
@@ -381,76 +541,7 @@ export default function ItemGroupsLanding({
               >
                 {/* Image Cover Banner */}
                 <div className="gada-cat-media" style={{ position: 'relative', height: 'clamp(220px, 38vw, 440px)', width: '100%', overflow: 'hidden', background: '#0F172A' }}>
-                  {/* Soft blurred copy fills the space around the photo */}
-                  <img
-                    src={group.image}
-                    alt=""
-                    aria-hidden="true"
-                    className={isActive ? 'gada-kenburns' : ''}
-                    style={{
-                      position: 'absolute',
-                      inset: '-24px',
-                      width: 'calc(100% + 48px)',
-                      height: 'calc(100% + 48px)',
-                      objectFit: 'cover',
-                      filter: 'blur(22px) brightness(0.85) saturate(1.1)'
-                    }}
-                    loading="lazy"
-                  />
-                  {/* The whole photo, never cropped */}
-                  <img
-                    src={group.image}
-                    alt={group.title}
-                    style={{
-                      position: 'relative',
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'contain',
-                      filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.25))'
-                    }}
-                    loading="lazy"
-                  />
-
-                  {/* Top Badge */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '12px',
-                      left: '12px',
-                      background: group.badgeColor,
-                      color: '#FFF',
-                      fontSize: '11px',
-                      fontWeight: '800',
-                      padding: '4px 10px',
-                      borderRadius: '999px',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
-                    }}
-                  >
-                    {group.badge}
-                  </div>
-
-                  {/* Items Count Pill */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: '12px',
-                      left: '12px',
-                      background: 'rgba(15, 23, 42, 0.85)',
-                      backdropFilter: 'blur(6px)',
-                      color: '#FFF',
-                      fontSize: '12px',
-                      fontWeight: '800',
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    <span>{group.icon}</span>
-                    <span>{group.itemCount}</span>
-                  </div>
-
+                  <CategoryMedia group={group} stores={storesByGroup[group.id] || []} step={Math.floor((tick + idx) / ROTATE_SECONDS)} animate={isActive} />
                 </div>
 
                 {/* Card Content */}
@@ -513,7 +604,7 @@ export default function ItemGroupsLanding({
                   </div>
 
                   <span className="gada-see-more" style={{ marginTop: 'auto', display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#FF6B00', fontWeight: '800', fontSize: '14.5px' }}>
-                    {group.id === 'market-run' ? 'See what is coming' : `See ${group.title.toLowerCase()} stores`}
+                    {group.id === 'market-run' ? 'See what is coming' : (storesByGroup[group.id]?.length ? `See all ${group.title.toLowerCase()} stores` : `See ${group.title.toLowerCase()} stores`)}
                     <ArrowRight size={16} />
                   </span>
 

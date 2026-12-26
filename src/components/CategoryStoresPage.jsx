@@ -15,9 +15,11 @@ export const CATEGORY_STORE_TYPES = {
   groceries: { title: 'Supermarket', plural: 'supermarkets', types: ['grocery', 'groceries', 'supermarket', 'provision', 'mart'] },
 };
 
-const matchesType = (vendor, types) => {
-  const t = String(vendor.vendorType || vendor.category || '').toLowerCase();
-  return types.some((k) => t === k || t.includes(k));
+// Whole-word match, so a "supermarket" is not counted as a local "market"
+export const matchesType = (vendor, types) => {
+  const t = String(vendor.vendorType || vendor.category || '').toLowerCase().trim();
+  const words = t.split(/[^a-z]+/).filter(Boolean);
+  return types.some((k) => t === k || words.includes(k));
 };
 
 export default function CategoryStoresPage({ groupId, currentUser, currentLocation, onBack, onOpenStore, onOpenAuth, onOpenLocationModal }) {
