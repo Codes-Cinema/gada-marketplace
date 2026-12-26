@@ -5,10 +5,9 @@ import {
   MessageCircle, FileText, Lock, Globe, X
 } from 'lucide-react';
 
-const RIDE_APP = {
-  android: 'https://play.google.com/store/apps/details?id=com.gadamobilepilot',
-  ios: 'https://apps.apple.com/ng/app/gada-ride/id6578456807',
-};
+import { GADA_APPS, GADA_APP_LIST } from '../data/gadaApps';
+
+const RIDE_APP = GADA_APPS.ride;
 
 export default function Footer({
   onOpenLegal,
@@ -161,7 +160,7 @@ export default function Footer({
                   style={{ color: '#CBD5E1', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
                   <Bike size={15} color="#10B981" />
-                  <span>Become a Rider or Agent</span>
+                  <span>Become a Rider or Agent (app only)</span>
                 </a>
               </li>
 
@@ -253,76 +252,22 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* Column 4: App Stores & Mobile Download */}
+          {/* Column 4: the three Gada apps */}
           <div>
             <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Get the app
+              Our apps
             </h4>
-            <p style={{ fontSize: '13px', color: '#94A3B8', lineHeight: '1.5', marginBottom: '16px' }}>
-              Order and track your deliveries from your phone.
-            </p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {/* Google Play Button */}
-              <a
-                href="https://play.google.com/store/apps/details?id=com.gadaclient&pcampaignid=web_share"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  background: 'rgba(255,255,255,0.08)',
-                  border: '1px solid rgba(255,255,255,0.15)',
-                  borderRadius: '14px',
-                  padding: '10px 16px',
-                  color: '#FFF',
-                  textDecoration: 'none',
-                  transition: 'background 0.2s'
-                }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
-              >
-                <svg width="26" height="26" viewBox="0 0 512 512" fill="none">
-                  <path d="M47.2 24.2C37.5 34.6 32 50.1 32 69.8v372.4c0 19.7 5.5 35.2 15.2 45.6l2.3 2.2L258 281.5V230.5L49.5 22l-2.3 2.2z" fill="#00E676" />
-                  <path d="M331.4 354.9l-73.4-73.4v-51L331.4 157l3.8 2.2 87.2 49.5c24.9 14.1 24.9 37.3 0 51.5l-87.2 49.5-3.8 5.2z" fill="#FFD600" />
-                  <path d="M258 281.5L49.5 490c13.7 14.6 36.3 16.3 62.4 1.5l219.5-124.6-73.4-85.4z" fill="#FF3D00" />
-                  <path d="M258 230.5l73.4-85.4L111.9 20.5C85.8 5.7 63.2 7.4 49.5 22L258 230.5z" fill="#00B0FF" />
-                </svg>
-                <div>
-                  <div style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94A3B8', fontWeight: '700' }}>GET IT ON</div>
-                  <div style={{ fontSize: '15px', fontWeight: '800', lineHeight: '1.2' }}>Google Play</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {GADA_APP_LIST.map((app) => (
+                <div key={app.name}>
+                  <div style={{ fontSize: '14px', fontWeight: '700', color: '#FFF' }}>{app.name}</div>
+                  <div style={{ fontSize: '12px', color: '#94A3B8', marginTop: '2px' }}>{app.for}</div>
+                  <div style={{ display: 'flex', gap: '12px', marginTop: '6px', fontSize: '13px' }}>
+                    <a href={app.android} target="_blank" rel="noopener noreferrer" style={{ color: '#CBD5E1', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Google Play</a>
+                    <a href={app.ios} target="_blank" rel="noopener noreferrer" style={{ color: '#CBD5E1', textDecoration: 'underline', textUnderlineOffset: '3px' }}>App Store</a>
+                  </div>
                 </div>
-              </a>
-
-              {/* Apple App Store Button */}
-              <a
-                href="https://apps.apple.com/us/app/gada-customer/id6578457399"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  background: 'rgba(255,255,255,0.08)',
-                  border: '1px solid rgba(255,255,255,0.15)',
-                  borderRadius: '14px',
-                  padding: '10px 16px',
-                  color: '#FFF',
-                  textDecoration: 'none',
-                  transition: 'background 0.2s'
-                }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
-              >
-                <svg width="26" height="26" viewBox="0 0 170 170" fill="currentColor">
-                  <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.04-7.67-7.81-11.96-14.34-6.3-9.59-11.28-20.73-14.93-33.42-3.66-12.7-5.49-24.81-5.49-36.33 0-14.36 3.65-26.24 10.96-35.65 7.31-9.41 16.56-14.19 27.75-14.35 5.37 0 11.22 1.45 17.54 4.36 6.32 2.91 10.27 4.37 11.85 4.37 1.34 0 5.46-1.48 12.35-4.44 6.89-2.97 12.59-4.27 17.1-3.92 12.65.65 22.84 5.36 30.56 14.15-11.05 6.74-16.45 16.03-16.2 27.86.25 9.25 3.78 17.16 10.59 23.74 6.81 6.58 14.99 10.36 24.54 11.35-2.22 6.54-4.88 13.06-7.98 19.57zM119.22 31.84c0-7.39 2.68-14.36 8.04-20.91 5.36-6.55 12.01-10.53 19.95-11.93.44 1.3.66 2.5.66 3.6 0 7.39-2.73 14.44-8.19 21.14-5.46 6.7-12.27 10.63-20.46 11.78z" />
-                </svg>
-                <div>
-                  <div style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94A3B8', fontWeight: '700' }}>Download on the</div>
-                  <div style={{ fontSize: '15px', fontWeight: '800', lineHeight: '1.2' }}>App Store</div>
-                </div>
-              </a>
+              ))}
             </div>
           </div>
         </div>
@@ -378,16 +323,19 @@ export default function Footer({
           <span style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#ECFDF5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px' }}>
             <Bike size={24} />
           </span>
-          <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: '0 0 8px' }}>Ride or work as an agent with Gada</h3>
+          <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: '0 0 8px' }}>Riders and agents register in the app</h3>
+          <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, margin: '0 0 8px' }}>
+            You can only register as a rider or an agent in the <strong>Gada Ride</strong> app. There is no rider or agent sign-up on this website.
+          </p>
           <p style={{ fontSize: '14px', color: '#475569', lineHeight: 1.6, margin: '0 0 20px' }}>
-            Riders and agents sign up in the Gada Ride app, not on this website. Download the app, create your account and complete your verification there.
+            Download Gada Ride, create your account and complete your verification in the app.
           </p>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <a href={RIDE_APP.android} target="_blank" rel="noopener noreferrer" style={{ flex: '1 1 160px', textAlign: 'center', background: '#0F172A', color: '#FFFFFF', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', fontWeight: '700', textDecoration: 'none' }}>
-              Get it on Google Play
+              Gada Ride on Google Play
             </a>
             <a href={RIDE_APP.ios} target="_blank" rel="noopener noreferrer" style={{ flex: '1 1 160px', textAlign: 'center', background: '#0F172A', color: '#FFFFFF', borderRadius: '10px', padding: '12px 16px', fontSize: '14px', fontWeight: '700', textDecoration: 'none' }}>
-              Download on the App Store
+              Gada Ride on the App Store
             </a>
           </div>
         </div>

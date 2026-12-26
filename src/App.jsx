@@ -18,7 +18,6 @@ import LocationModal from './components/LocationModal';
 import Footer from './components/Footer';
 import LegalModal from './components/LegalModal';
 import CookieSettingsModal from './components/CookieSettingsModal';
-import PartnerRegistrationModal from './components/PartnerRegistrationModal';
 import OrderConfirmationModal from './components/OrderConfirmationModal';
 import CartPage from './components/CartPage';
 import NotificationsPage from './components/NotificationsPage';
@@ -62,8 +61,6 @@ export default function App() {
   const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
   const [legalModalDoc, setLegalModalDoc] = useState('terms');
   const [isCookieSettingsOpen, setIsCookieSettingsOpen] = useState(false);
-  const [isPartnerModalOpen, setIsPartnerModalOpen] = useState(false);
-  const [partnerModalTab, setPartnerModalTab] = useState('vendor');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [authPromptMessage, setAuthPromptMessage] = useState('');
@@ -560,13 +557,6 @@ export default function App() {
         onSave={() => showToast('Cookie preferences saved! 🍪')}
       />
 
-      {/* Partner Registration Modal (Vendors & Agents) */}
-      <PartnerRegistrationModal
-        isOpen={isPartnerModalOpen}
-        onClose={() => setIsPartnerModalOpen(false)}
-        initialTab={partnerModalTab}
-        onSuccess={(msg) => showToast(msg)}
-      />
     </div>
   );
 }

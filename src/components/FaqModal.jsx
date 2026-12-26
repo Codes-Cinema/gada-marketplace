@@ -46,7 +46,11 @@ const FAQS = [
   },
   {
     q: 'How do I become a rider or an agent?',
-    a: 'Riders and agents sign up in the Gada Ride app, not on this website. Download Gada Ride from Google Play or the App Store, create your account and complete your verification in the app.',
+    a: 'You can only register as a rider or an agent in the Gada Ride app. There is no rider or agent sign-up on this website. Download Gada Ride from Google Play or the App Store, create your account and complete your verification in the app.',
+  },
+  {
+    q: 'Does Gada have mobile apps?',
+    a: 'Yes, three, all on Google Play and the App Store: Gada Marketplace for customers, Gada Ride for riders and agents, and Gada Vendor for stores. You will find the links at the bottom of this page.',
   },
 ];
 

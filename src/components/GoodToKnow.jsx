@@ -1,6 +1,7 @@
 import React from 'react';
 import { Wallet, Receipt, Clock, RotateCcw, Smartphone } from 'lucide-react';
 import { COMPANY } from '../data/legalDocuments';
+import { GADA_APPS, GADA_APP_LIST } from '../data/gadaApps';
 
 // Plain facts a visitor wants before signing up. Keep every line true to how
 // the service works (see the Terms in src/data/legalDocuments.js).
@@ -27,10 +28,6 @@ const FACTS = [
   },
 ];
 
-const CUSTOMER_APP = {
-  android: 'https://play.google.com/store/apps/details?id=com.gadaclient',
-  ios: 'https://apps.apple.com/ng/app/gada-marketplace/id6578457399',
-};
 
 const storeButton = {
   display: 'inline-block',
@@ -79,31 +76,43 @@ export default function GoodToKnow({ onOpenFaq }) {
           <a href="https://wa.me/2349072688238" target="_blank" rel="noopener noreferrer" style={{ color: '#0B4FD8', fontWeight: '700' }}>0907 268 8238</a>.
         </p>
 
-        <div
-          style={{
-            marginTop: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '16px',
-            background: '#FFFFFF',
-            border: '1px solid #E2E8F0',
-            borderRadius: '16px',
-            padding: '20px 24px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 280px' }}>
-            <Smartphone size={24} color="#FF6B00" style={{ flexShrink: 0 }} />
-            <div>
-              <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>Prefer your phone?</div>
-              <div style={{ fontSize: '14px', color: '#64748B' }}>Get the Gada Marketplace app for Android or iPhone.</div>
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <a href={CUSTOMER_APP.android} target="_blank" rel="noopener noreferrer" style={storeButton}>Google Play</a>
-            <a href={CUSTOMER_APP.ios} target="_blank" rel="noopener noreferrer" style={storeButton}>App Store</a>
-          </div>
+        {/* The three Gada apps */}
+        <h2 style={{ fontSize: 'clamp(20px, 3vw, 24px)', fontWeight: '800', color: '#0F172A', margin: '44px 0 6px' }}>
+          Gada on your phone
+        </h2>
+        <p style={{ fontSize: '14px', color: '#64748B', margin: '0 0 20px' }}>
+          All three apps are on Google Play and the App Store.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+          {GADA_APP_LIST.map((app) => {
+            const isRide = app === GADA_APPS.ride;
+            return (
+              <div
+                key={app.name}
+                style={{
+                  background: '#FFFFFF',
+                  border: isRide ? '2px solid #059669' : '1px solid #E2E8F0',
+                  borderRadius: '16px',
+                  padding: '20px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                  <Smartphone size={20} color={isRide ? '#059669' : '#FF6B00'} />
+                  <span style={{ fontSize: '16px', fontWeight: '800', color: '#0F172A' }}>{app.name}</span>
+                </div>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: isRide ? '#059669' : '#475569', marginBottom: '4px' }}>{app.for}</div>
+                <p style={{ fontSize: '14px', color: '#64748B', lineHeight: 1.5, margin: '0 0 16px', flex: 1 }}>
+                  {isRide ? <strong style={{ color: '#0F172A' }}>{app.text}</strong> : app.text}
+                </p>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <a href={app.android} target="_blank" rel="noopener noreferrer" style={storeButton}>Google Play</a>
+                  <a href={app.ios} target="_blank" rel="noopener noreferrer" style={storeButton}>App Store</a>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
