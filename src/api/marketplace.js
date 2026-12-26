@@ -68,7 +68,7 @@ export const adaptVendor = (v) => ({
 });
 
 export const marketplaceApi = {
-  /** Live check at checkout time. Throws naming any vendor that is closed. */
+  /** Live check at checkout time. Throws naming any vendor that is closed; returns the vendors. */
   async assertVendorsOpen(vendorIds) {
     const vendors = await Promise.all(vendorIds.map((id) => marketplaceApi.getVendor(id)));
     const closed = vendors.filter((v) => !v.isOpen);
@@ -76,6 +76,7 @@ export const marketplaceApi = {
       const names = closed.map((v) => v.name).join(', ');
       throw new Error(`${names} ${closed.length > 1 ? 'are' : 'is'} closed right now. You can order again when ${closed.length > 1 ? 'they open' : 'it opens'}.`);
     }
+    return vendors;
   },
 
   // Public

@@ -4,6 +4,24 @@ import {
   MapPin, Clock, CreditCard, Store, Bike, FileText
 } from 'lucide-react';
 
+// Times come as minutes (25), ranges ("20-30", "15-22 mins") or text ("25 mins").
+const toRange = (value) => {
+  if (value == null || value === '') return null;
+  const nums = String(value).match(/\d+/g);
+  if (!nums) return null;
+  const lo = Number(nums[0]);
+  return [lo, Number(nums[1] ?? lo)];
+};
+const showRange = ([lo, hi]) => (lo === hi ? `${lo} mins` : `${lo}–${hi} mins`);
+
+/** Arrival = the store's preparation time + delivery time for the store-to-customer distance. */
+const estimateFor = (store) => {
+  const prep = toRange(store.prepTime);
+  const ride = toRange(store.deliveryTime);
+  const arrival = prep && ride ? [prep[0] + ride[0], prep[1] + ride[1]] : prep || ride;
+  return { prep, ride, arrival, km: store.distanceKm };
+};
+
 export default function OrderConfirmationModal({
   isOpen,
   onClose,
@@ -11,6 +29,10 @@ export default function OrderConfirmationModal({
   onTrackOrder
 }) {
   if (!isOpen || !order) return null;
+
+  const estimates = (order.storeTimes || [])
+    .map((st) => ({ name: st.name, ...estimateFor(st) }))
+    .filter((e) => e.arrival);
 
   const handlePrint = () => {
     window.print();
@@ -113,8 +135,27 @@ export default function OrderConfirmationModal({
             </div>
             <div>
               <span style={{ fontSize: '11px', color: '#64748B', display: 'block', textTransform: 'uppercase', fontWeight: '700' }}>Estimated Arrival</span>
-              <strong style={{ color: '#059669' }}>~20-25 Mins</strong>
-              <div style={{ fontSize: '11px', color: '#64748B' }}>Live Rider Dispatch</div>
+              {estimates.length === 1 && (() => {
+                const { prep, ride, arrival, km } = estimates[0];
+                return (
+                  <>
+                    <strong style={{ color: '#059669' }}>~{showRange(arrival)}</strong>
+                    <div style={{ fontSize: '11px', color: '#64748B' }}>
+                      {[prep && `Prep ~${showRange(prep)}`, ride && `delivery ~${showRange(ride)}${km != null ? ` (${km.toFixed(1)} km)` : ''}`]
+                        .filter(Boolean).join(' + ')}
+                    </div>
+                  </>
+                );
+              })()}
+              {estimates.length > 1 && estimates.map((e) => (
+                <div key={e.name} style={{ fontSize: '12px' }}>
+                  <strong style={{ color: '#059669' }}>~{showRange(e.arrival)}</strong>
+                  <span style={{ color: '#64748B' }}> · {e.name}{e.km != null ? ` (${e.km.toFixed(1)} km)` : ''}</span>
+                </div>
+              ))}
+              {estimates.length === 0 && (
+                <div style={{ fontSize: '12px', color: '#64748B' }}>Track your order for live updates from the store and rider</div>
+              )}
             </div>
             <div style={{ gridColumn: 'span 2' }}>
               <span style={{ fontSize: '11px', color: '#64748B', display: 'block', textTransform: 'uppercase', fontWeight: '700' }}>Delivery Address</span>

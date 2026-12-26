@@ -248,6 +248,7 @@ export default function App() {
       deliveryNotes: orderDetails.deliveryNotes,
       paymentMethod: orderDetails.paymentMethod,
       paymentReference: orderDetails.paymentReference,
+      storeTimes: orderDetails.storeTimes || [],
     };
 
     setConfirmedOrder(confirmed);

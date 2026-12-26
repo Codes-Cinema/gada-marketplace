@@ -4,6 +4,7 @@ import {
   Lock, Loader2, CheckCircle2, AlertCircle,
 } from 'lucide-react';
 import { marketplaceApi } from '../api/marketplace';
+import { locationService } from '../services/locationService';
 import { walletApi } from '../api/wallet';
 import { paymentsApi } from '../api/payments';
 import { useAuth } from '../context/AuthContext';
@@ -187,7 +188,7 @@ export default function CheckoutModal({ isOpen, onClose, onOpenAuth, onConfirmOr
 
     try {
       setStatus('checking');
-      await marketplaceApi.assertVendorsOpen(vendorGroups.map((g) => g.vendorId));
+      const liveVendors = await marketplaceApi.assertVendorsOpen(vendorGroups.map((g) => g.vendorId));
 
       if (paymentMethod === 'card') {
         setStatus('charging');
@@ -207,6 +208,18 @@ export default function CheckoutModal({ isOpen, onClose, onOpenAuth, onConfirmOr
         paymentMethod: 'wallet', // every order is settled from the Gada wallet
         paymentReference: res.payment_reference,
         orders: res.orders || [],
+        // Per store: its own preparation time (from the server) and the delivery
+        // time for the distance from the store to the customer's address.
+        storeTimes: (liveVendors || []).map((v) => {
+          const coords = [v.lat, v.lng, selectedAddress.latitude, selectedAddress.longitude].map((n) => (n == null || n === '' ? NaN : Number(n)));
+          const km = coords.every(Number.isFinite) ? locationService.getDistanceKm(...coords) : null;
+          return {
+            name: v.name,
+            prepTime: v.prepTime,
+            distanceKm: km,
+            deliveryTime: km != null ? locationService.estimateDeliveryTime(km) : null,
+          };
+        }),
         address: selectedAddress.address,
         deliveryNotes: deliveryNotes.trim(),
         totalPaid: res.amount != null ? Number(res.amount) : total, // the amount the server charged
