@@ -2,28 +2,27 @@
 
 Short list of server changes the website needs. Each one is small and read-only.
 
-## 1. Let visitors browse stores and menus before signing in
+## 1. Let visitors see the store list before signing in
 
-Today every store request needs a signed-in customer, so visitors only see the
-homepage until they create an account. Most visitors leave at that point. The
-website is already built to let guests look around and to ask them to sign in
-only when they add something to the cart or check out.
+Today every store request needs a signed-in customer. On the website, each
+homepage category (Food, Pharmacy, Supermarket, Local Market) now opens a page
+listing the stores in that category, and asks the visitor to sign in only when
+they click a store. Store pages, menus, cart and checkout stay behind sign-in.
 
-Please allow these `GET` requests **without** a token (same responses as now):
+Please allow this `GET` request **without** a token (same response as now):
 
 | Request | Used for |
 |---|---|
-| `GET /api/v1/marketplace/vendors` | Store list (the website also uses this to detect that guest browsing is open) |
-| `GET /api/v1/marketplace/vendors/nearby?latitude=&longitude=&radius=&type=` | Stores near the visitor's area |
-| `GET /api/v1/marketplace/vendors/{id}` | Store page |
-| `GET /api/v1/marketplace/vendors/{id}/menu` | Store menu and prices |
-| `GET /api/v1/marketplace/products/{id}` | Item details |
+| `GET /api/v1/marketplace/vendors` | Store list on the category pages, filtered by each store's `type` (`restaurant`, `pharmacy`, `grocery`/`supermarket`, `market`) |
 
-Everything else (cart, checkout, wallet, orders, favourites, profile) should
-stay behind sign-in.
+Optional, for later: `GET /api/v1/marketplace/vendors/nearby` without a token,
+so the list can come pre-sorted by distance from the server.
 
-No website change is needed after this: once `GET /marketplace/vendors` answers
-without a token, guests can open categories, stores and menus straight away.
+Everything else (store page, menu, cart, checkout, wallet, orders, favourites,
+profile) should stay behind sign-in.
+
+No website change is needed after this: until the request is opened, the
+category page shows a "Sign in to see stores" message instead of the list.
 
 ## 2. Return 401 JSON, not 500, when a token is missing
 

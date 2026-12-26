@@ -1,5 +1,4 @@
 import React from 'react';
-import { COMPANY } from '../data/legalDocuments';
 
 // Replaces the placeholder testimonials on the landing page. Every step here
 // describes how the service actually works. Put real customer, vendor or rider
@@ -57,23 +56,19 @@ export default function HowItWorks({ onOpenFaq }) {
           ))}
         </div>
 
-        <p style={{ fontSize: '14px', color: '#475569', margin: '32px 0 0', lineHeight: 1.6 }}>
-          Questions?{' '}
-          {onOpenFaq && (
-            <>
-              <button
-                type="button"
-                onClick={onOpenFaq}
-                style={{ background: 'none', border: 'none', padding: 0, color: '#0B4FD8', fontWeight: '700', fontSize: '14px', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px', fontFamily: 'inherit' }}
-              >
-                Read the FAQ
-              </button>
-              {', '}
-            </>
-          )}
-          email <a href={`mailto:${COMPANY.email}`} style={{ color: '#0B4FD8', fontWeight: '700' }}>{COMPANY.email}</a> or WhatsApp{' '}
-          <a href="https://wa.me/2349072688238" target="_blank" rel="noopener noreferrer" style={{ color: '#0B4FD8', fontWeight: '700' }}>0907 268 8238</a>.
-        </p>
+        {onOpenFaq && (
+          <p style={{ fontSize: '14px', color: '#475569', margin: '32px 0 0', lineHeight: 1.6 }}>
+            Questions?{' '}
+            <button
+              type="button"
+              onClick={onOpenFaq}
+              style={{ background: 'none', border: 'none', padding: 0, color: '#0B4FD8', fontWeight: '700', fontSize: '14px', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px', fontFamily: 'inherit' }}
+            >
+              Read the FAQ
+            </button>
+            .
+          </p>
+        )}
       </div>
     </section>
   );

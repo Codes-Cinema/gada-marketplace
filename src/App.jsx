@@ -21,6 +21,7 @@ import CookieSettingsModal from './components/CookieSettingsModal';
 import OrderConfirmationModal from './components/OrderConfirmationModal';
 import CartPage from './components/CartPage';
 import NotificationsPage from './components/NotificationsPage';
+import CategoryStoresPage, { CATEGORY_STORE_TYPES } from './components/CategoryStoresPage';
 import { useAuth } from './context/AuthContext';
 import { useCart } from './context/CartContext';
 import { locationService } from './services/locationService';
@@ -49,6 +50,10 @@ export default function App() {
   // guests, the site falls back to asking visitors to sign in.
   const [guestCanBrowse, setGuestCanBrowse] = useState(false);
   const [guestBrowsing, setGuestBrowsing] = useState(false);
+  // Homepage category page (food, pharmacy, market-run, groceries) and a store a
+  // guest clicked, opened for them once they sign in.
+  const [categoryGroup, setCategoryGroup] = useState('food');
+  const [pendingStore, setPendingStore] = useState(null);
   useEffect(() => {
     if (currentUser || apiClient.getToken()) return;
     let alive = true;
@@ -198,6 +203,12 @@ export default function App() {
         setCurrentOrder({ id: orderId });
         setActiveTab('track-order');
         document.title = `Track Order #${orderId} | Gada Marketplace`;
+      } else if (hash.startsWith('category-') && CATEGORY_STORE_TYPES[hash.replace('category-', '')]) {
+        const id = hash.replace('category-', '');
+        setCategoryGroup(id);
+        setSelectedVendor(null);
+        setActiveTab('category');
+        document.title = `${CATEGORY_STORE_TYPES[id].title} stores | Gada Marketplace`;
       } else if (hash === 'market-run') {
         setActiveTab('market-run');
         document.title = 'Market Run Errand Service | Gada Marketplace';
@@ -207,6 +218,8 @@ export default function App() {
         setActiveTab('cart');
         document.title = 'Shopping Cart | Gada Marketplace';
       } else {
+        // Browser back from a category page returns to the homepage.
+        setActiveTab((t) => (t === 'category' ? 'home' : t));
         document.title = 'Gada Marketplace - Hyperlocal Food & Grocery Network';
       }
     };
@@ -228,9 +241,24 @@ export default function App() {
   };
 
   const handleOpenAuth = (mode = 'login', message = '') => {
+    setPendingStore(null);
     setAuthMode(mode);
     setAuthPromptMessage(message);
     setIsAuthModalOpen(true);
+  };
+
+  const openStore = (vendor) => {
+    setSelectedVendor(vendor);
+    setActiveTab('vendor');
+    window.location.hash = `store-${vendor.slug || vendor.id}`;
+    window.scrollTo(0, 0);
+  };
+
+  // Stores on a category page: guests sign in first, then the store opens.
+  const handleCategoryStoreClick = (vendor) => {
+    if (currentUser) { openStore(vendor); return; }
+    handleOpenAuth('login', `Sign in or create an account to see ${vendor.name} and order.`);
+    setPendingStore(vendor);
   };
 
   const handleOpenLegal = (doc = 'terms') => {
@@ -365,12 +393,8 @@ export default function App() {
             onOpenLocationModal={() => setIsLocationModalOpen(true)}
             onOpenPartnerRegistration={handleOpenPartner}
             onSelectGroup={(group) => {
-              if (guestCanBrowse) {
-                setGuestBrowsing(true);
-                window.scrollTo(0, 0);
-                return;
-              }
-              handleOpenAuth('register', `Sign in or create an account to see ${group.title.toLowerCase()} stores near you.`);
+              window.location.hash = `category-${group.id}`;
+              window.scrollTo(0, 0);
             }}
           />
         ) : (
@@ -378,11 +402,7 @@ export default function App() {
             selectedCategory={selectedCategory}
             setSelectedCategory={setSelectedCategory}
             onSelectItem={(item) => setSelectedItem(item)}
-            onSelectVendor={(vendor) => {
-              setSelectedVendor(vendor);
-              setActiveTab('vendor');
-              window.location.hash = `store-${vendor.slug || vendor.id}`;
-            }}
+            onSelectVendor={handleCategoryStoreClick}
             onNavigateToMarketRun={() => {
               setActiveTab('market-run');
               window.location.hash = 'market-run';
@@ -419,6 +439,22 @@ export default function App() {
 
       <FaqButton hidden={isFaqOpen || isLogisticsOpen} onClick={() => setIsFaqOpen(true)} />
       <FaqModal isOpen={isFaqOpen} onClose={() => setIsFaqOpen(false)} />
+
+      {activeTab === 'category' && (
+        <CategoryStoresPage
+          groupId={categoryGroup}
+          currentUser={currentUser}
+          currentLocation={currentLocation}
+          onBack={() => {
+            setActiveTab('home');
+            window.location.hash = '';
+            window.scrollTo(0, 0);
+          }}
+          onOpenStore={handleCategoryStoreClick}
+          onOpenAuth={handleOpenAuth}
+          onOpenLocationModal={() => setIsLocationModalOpen(true)}
+        />
+      )}
 
       {activeTab === 'market-run' && (
         <ComingSoon
@@ -533,6 +569,10 @@ export default function App() {
         message={authPromptMessage}
         onSuccess={async (user, welcomeMsg) => {
           showToast(welcomeMsg || `Welcome, ${user.name}! 👋`);
+          if (pendingStore) {
+            openStore(pendingStore);
+            setPendingStore(null);
+          }
           await syncDeviceLocation();
         }}
       />

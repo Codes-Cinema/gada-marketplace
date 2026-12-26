@@ -52,11 +52,6 @@ export default function Navbar({
             <span className="location-name" style={{ fontWeight: '700', color: '#0F172A', maxWidth: '170px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {currentLocation?.isGPS ? (currentLocation?.shortName || currentLocation?.name) : (currentLocation?.name || 'Locating Area...')}
             </span>
-            {!currentLocation?.isGPS && (
-              <span style={{ fontSize: '10px', background: '#EFF6FF', color: '#0B4FD8', padding: '2px 8px', borderRadius: '12px', fontWeight: '800' }}>
-                Change
-              </span>
-            )}
           </div>
         </div>
 
