@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Printer } from 'lucide-react';
+import { X } from 'lucide-react';
 import { LEGAL_DOCUMENTS, LEGAL_DOCUMENT_LIST, LEGAL_LAST_UPDATED } from '../data/legalDocuments';
 
 const h2Style = { fontSize: '24px', fontWeight: '800', color: '#0F172A', margin: '8px 0 6px' };
@@ -48,10 +48,6 @@ export default function LegalModal({ isOpen, onClose, initialDocument = 'terms' 
   const documents = LEGAL_DOCUMENT_LIST;
   const doc = LEGAL_DOCUMENTS[activeDoc] || LEGAL_DOCUMENTS.terms;
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   return (
     <div className="modal-overlay" onClick={onClose} style={{ zIndex: 2600 }}>
       <div
@@ -89,27 +85,6 @@ export default function LegalModal({ isOpen, onClose, initialDocument = 'terms' 
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button
-              onClick={handlePrint}
-              style={{
-                background: 'rgba(255,255,255,0.1)',
-                color: '#FFF',
-                border: 'none',
-                padding: '6px 12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                fontWeight: '700',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: 'pointer'
-              }}
-              title="Print current document"
-            >
-              <Printer size={14} />
-              <span>Print</span>
-            </button>
-
             <button
               onClick={onClose}
               style={{
