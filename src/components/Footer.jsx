@@ -216,7 +216,14 @@ export default function Footer({
               <li>
                 <div style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <img src={GADA_APPS.ride.icon} alt="" style={{ width: '18px', height: '18px', borderRadius: '5px' }} />
-                  <span>Become a Rider or Store Agent</span>
+                  <span>Become a Rider</span>
+                </div>
+              </li>
+
+              <li>
+                <div style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <img src={GADA_APPS.ride.icon} alt="" style={{ width: '18px', height: '18px', borderRadius: '5px' }} />
+                  <span>Become a Store Agent</span>
                 </div>
               </li>
 
