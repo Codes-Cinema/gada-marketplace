@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X, Truck } from 'lucide-react';
 import HowItWorks from './HowItWorks';
 
 const ITEM_GROUPS = [
@@ -215,19 +215,6 @@ export default function ItemGroupsLanding({
           </div>
         </div>
 
-        {onOpenLogistics && (
-          <p style={{ textAlign: 'center', fontSize: '14px', color: '#475569', margin: '-28px 0 40px' }}>
-            Need to send a package?{' '}
-            <button
-              type="button"
-              onClick={onOpenLogistics}
-              style={{ background: 'none', border: 'none', padding: 0, color: '#0B4FD8', fontWeight: '700', fontSize: '14px', cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: '3px', fontFamily: 'inherit' }}
-            >
-              Book a rider
-            </button>
-          </p>
-        )}
-
         {/* Section header */}
         <div style={{ marginBottom: '20px' }}>
           <h2 style={{ fontSize: 'clamp(20px, 3vw, 24px)', fontWeight: '800', color: '#0F172A', margin: 0 }}>
@@ -334,6 +321,69 @@ export default function ItemGroupsLanding({
             );
           })}
         </div>
+        {/* Package delivery: one of the main services, so it gets its own banner */}
+        {onOpenLogistics && (
+          <div
+            className="package-banner"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '18px',
+              flexWrap: 'wrap',
+              background: '#EEF4FF',
+              border: '1px solid #C7D7FE',
+              borderRadius: '16px',
+              padding: '20px 24px',
+              margin: '40px 0 0'
+            }}
+          >
+            <span
+              style={{
+                width: '52px',
+                height: '52px',
+                borderRadius: '14px',
+                background: '#0B4FD8',
+                color: '#FFFFFF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <Truck size={26} />
+            </span>
+            <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+              <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: '0 0 4px' }}>
+                Send a package
+              </h2>
+              <p style={{ fontSize: '14px', color: '#475569', margin: 0, lineHeight: 1.5 }}>
+                A Gada rider picks it up and delivers it anywhere in your city. You see the price before you book, and you can track it all the way.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenLogistics}
+              style={{
+                background: '#0B4FD8',
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: '10px',
+                padding: '12px 22px',
+                fontSize: '15px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                flexShrink: 0
+              }}
+            >
+              <Truck size={18} />
+              <span>Book a rider</span>
+            </button>
+          </div>
+        )}
       </section>
 
       <HowItWorks />

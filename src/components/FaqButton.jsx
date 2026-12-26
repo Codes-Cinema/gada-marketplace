@@ -1,14 +1,14 @@
 import React from 'react';
-import { Truck } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 
-/** Floating quick-book button, shown on every page like a support chat bubble. */
-export default function QuickBookButton({ onClick, hidden }) {
+/** Floating FAQ button, shown on every page like a support chat bubble. */
+export default function FaqButton({ onClick, hidden }) {
   if (hidden) return null;
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label="Book a delivery"
+      aria-label="Frequently asked questions"
       style={{
         position: 'fixed',
         right: 20,
@@ -20,19 +20,19 @@ export default function QuickBookButton({ onClick, hidden }) {
         padding: '12px 18px 12px 14px',
         borderRadius: 999,
         border: 'none',
-        background: 'linear-gradient(135deg, #0B4FD8 0%, #1D4ED8 100%)',
+        background: '#0F172A',
         color: '#FFF',
         fontWeight: 800,
         fontSize: 14,
         fontFamily: 'inherit',
         cursor: 'pointer',
-        boxShadow: '0 10px 24px rgba(11, 79, 216, 0.35)',
+        boxShadow: '0 8px 20px rgba(15, 23, 42, 0.25)',
       }}
     >
       <span style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Truck size={16} />
+        <HelpCircle size={16} />
       </span>
-      Book
+      FAQ
     </button>
   );
 }

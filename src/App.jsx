@@ -7,7 +7,8 @@ import VendorPage from './components/VendorPage';
 import ItemModal from './components/ItemModal';
 import ComingSoon from './components/ComingSoon';
 import LogisticsModal from './components/LogisticsModal';
-import QuickBookButton from './components/QuickBookButton';
+import FaqButton from './components/FaqButton';
+import FaqModal from './components/FaqModal';
 import CartDrawer from './components/CartDrawer';
 import CheckoutModal from './components/CheckoutModal';
 import TrackOrderPage from './components/TrackOrderPage';
@@ -33,6 +34,7 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState('home');
   const [isLogisticsOpen, setIsLogisticsOpen] = useState(false);
+  const [isFaqOpen, setIsFaqOpen] = useState(false);
   const [logisticsStart, setLogisticsStart] = useState('home');
   const openLogistics = (view = 'home') => { setLogisticsStart(view); setIsLogisticsOpen(true); };
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -382,7 +384,8 @@ export default function App() {
         onOpenAuth={handleOpenAuth}
       />
 
-      <QuickBookButton hidden={isLogisticsOpen} onClick={() => openLogistics('book')} />
+      <FaqButton hidden={isFaqOpen || isLogisticsOpen} onClick={() => setIsFaqOpen(true)} />
+      <FaqModal isOpen={isFaqOpen} onClose={() => setIsFaqOpen(false)} />
 
       {activeTab === 'market-run' && (
         <ComingSoon
