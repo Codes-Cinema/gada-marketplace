@@ -1184,3 +1184,16 @@ input, textarea, select {
   .gada-kenburns, .gada-fade-up > * { animation: none !important; }
   .gada-reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* Wider screens: photo on the left at its natural shape, text on the right */
+@media (min-width: 860px) {
+  .gada-cat-card { flex-direction: row !important; }
+  .gada-cat-media { width: 54% !important; height: auto !important; aspect-ratio: 4 / 3; flex-shrink: 0; }
+  .gada-cat-body { justify-content: center; padding: 36px 40px !important; }
+  .gada-cat-body .gada-see-more { margin-top: 8px !important; }
+  .gada-cat-arrow { top: 50% !important; }
+}
+@media (min-width: 860px) {
+  .gada-cat-card--flip { flex-direction: row-reverse !important; }
+}
+.gada-cat-stack .gada-cat-card:hover { transform: translateY(-3px) !important; box-shadow: 0 22px 44px rgba(15, 23, 42, 0.12) !important; }

@@ -52,6 +52,34 @@ const ITEM_GROUPS = [
   }
 ];
 
+// Words people are likely to search for, so a search can open the right
+// category page. Longer matches count for more ("palm oil" beats "oil").
+const SEARCH_KEYWORDS = {
+  food: ['food', 'meal', 'rice', 'jollof', 'fried rice', 'amala', 'abula', 'pounded yam', 'eba', 'semo', 'fufu', 'soup', 'egusi', 'efo', 'ewedu', 'stew', 'chicken', 'grilled', 'suya', 'shawarma', 'burger', 'pizza', 'snack', 'small chops', 'puff puff', 'meat pie', 'plantain', 'dodo', 'fries', 'pepper soup', 'asun', 'moi moi', 'beans and', 'spaghetti', 'noodles and', 'restaurant', 'buka', 'breakfast', 'lunch', 'dinner', 'chinese', 'zobo', 'smoothie'],
+  pharmacy: ['pharmacy', 'drug', 'medicine', 'medication', 'tablet', 'capsule', 'syrup', 'paracetamol', 'panadol', 'ibuprofen', 'vitamin', 'multivitamin', 'cough', 'cold', 'pain', 'malaria', 'antibiotic', 'antacid', 'first aid', 'plaster', 'bandage', 'thermometer', 'sanitizer', 'diaper', 'wipes', 'pad', 'condom', 'test kit', 'blood pressure', 'inhaler', 'ors', 'wellness'],
+  'market-run': ['market', 'tomato', 'pepper', 'tatashe', 'onion', 'ugwu', 'vegetable', 'okra', 'fish', 'smoked fish', 'stockfish', 'crayfish', 'raw meat', 'goat meat', 'palm oil', 'garri', 'yam', 'tuber', 'cassava', 'spice', 'ogbono', 'egusi seed', 'locust beans', 'iru', 'potato', 'fruit', 'banana', 'orange', 'pineapple', 'watermelon', 'grains', 'beans'],
+  groceries: ['supermarket', 'grocery', 'groceries', 'provision', 'oil', 'vegetable oil', 'groundnut oil', 'pasta', 'spaghetti pack', 'noodles', 'indomie', 'milk', 'peak', 'cereal', 'cornflakes', 'oats', 'bread', 'sugar', 'salt', 'seasoning', 'maggi', 'knorr', 'tin tomato', 'beverage', 'milo', 'tea', 'coffee', 'juice', 'soft drink', 'water', 'biscuit', 'toiletries', 'soap', 'detergent', 'tissue', 'toothpaste', 'body cream', 'household', 'golden penny', 'rice bag', 'bag of rice']
+};
+
+// true: the categories sit under each other. false: the sliding carousel.
+const STACKED = true;
+
+const findSearchGroup = (term) => {
+  const q = term.toLowerCase();
+  let best = null;
+  let bestScore = 0;
+  ITEM_GROUPS.forEach((group) => {
+    const words = [...(SEARCH_KEYWORDS[group.id] || []), group.title.toLowerCase(), ...group.tags.map((t) => t.toLowerCase())];
+    // A word must start where the keyword starts: "drugs" matches "drug", "steak" does not match "tea"
+    const score = words.reduce((sum, w) => {
+      const safe = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(^|[^a-z])${safe}`).test(q) ? sum + w.length : sum;
+    }, 0);
+    if (score > bestScore) { bestScore = score; best = group; }
+  });
+  return best;
+};
+
 export default function ItemGroupsLanding({
   onOpenAuth,
   currentLocation,
@@ -120,7 +148,7 @@ export default function ItemGroupsLanding({
     el.scrollTo({ left: child.offsetLeft - (el.clientWidth - child.offsetWidth) / 2, behavior: 'smooth' });
   };
 
-  const autoplayOn = !reduceMotion && !paused && inView;
+  const autoplayOn = !STACKED && !reduceMotion && !paused && inView;
 
   useEffect(() => {
     if (!autoplayOn) return undefined;
@@ -135,6 +163,12 @@ export default function ItemGroupsLanding({
     }
     if (guestCanBrowse && onBrowseStores) {
       onBrowseStores();
+      return;
+    }
+    // Open the category that matches the search, so visitors see the stores
+    // there first. Anything we cannot place opens Food, the busiest category.
+    if (onSelectGroup) {
+      onSelectGroup(findSearchGroup(term) || ITEM_GROUPS[0]);
       return;
     }
     if (onOpenAuth) {
@@ -293,7 +327,7 @@ export default function ItemGroupsLanding({
 
         {/* The 4 Categories: one in front, the next one peeking in */}
         <div
-          style={{ position: 'relative', margin: '0 -24px' }}
+          style={{ position: 'relative', margin: STACKED ? 0 : '0 -24px' }}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onTouchStart={() => setPaused(true)}
@@ -303,8 +337,12 @@ export default function ItemGroupsLanding({
         >
         <div
           ref={trackRef}
-          className="gada-cat-track"
-          style={{
+          className={STACKED ? 'gada-cat-stack' : 'gada-cat-track'}
+          style={STACKED ? {
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 'clamp(18px, 2.5vw, 28px)'
+          } : {
             position: 'relative',
             display: 'flex',
             gap: 'clamp(10px, 2vw, 20px)',
@@ -315,12 +353,12 @@ export default function ItemGroupsLanding({
         >
           {ITEM_GROUPS.map((group, idx) => {
             const isHovered = hoveredCard === group.id;
-            const isActive = activeSlide === idx;
+            const isActive = STACKED || activeSlide === idx;
 
             return (
               <div
                 key={group.id}
-                className="gada-cat-card"
+                className={`gada-cat-card${STACKED && idx % 2 === 1 ? ' gada-cat-card--flip' : ''}`}
                 onClick={() => (isActive ? handleGroupClick(group) : goToSlide(idx))}
                 onMouseEnter={() => setHoveredCard(group.id)}
                 onMouseLeave={() => setHoveredCard(null)}
@@ -336,30 +374,41 @@ export default function ItemGroupsLanding({
                   transition: 'transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.6s ease, box-shadow 0.4s ease, border-color 0.25s ease',
                   display: 'flex',
                   flexDirection: 'column',
-                  flex: '0 0 100%',
+                  flex: STACKED ? 'none' : '0 0 100%',
                   scrollSnapAlign: 'center',
                   scrollSnapStop: 'always'
                 }}
               >
                 {/* Image Cover Banner */}
-                <div style={{ position: 'relative', height: 'clamp(200px, 32vw, 380px)', width: '100%', overflow: 'hidden' }}>
+                <div className="gada-cat-media" style={{ position: 'relative', height: 'clamp(220px, 38vw, 440px)', width: '100%', overflow: 'hidden', background: '#0F172A' }}>
+                  {/* Soft blurred copy fills the space around the photo */}
                   <img
                     src={group.image}
-                    alt={group.title}
+                    alt=""
+                    aria-hidden="true"
                     className={isActive ? 'gada-kenburns' : ''}
                     style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover'
+                      position: 'absolute',
+                      inset: '-24px',
+                      width: 'calc(100% + 48px)',
+                      height: 'calc(100% + 48px)',
+                      objectFit: 'cover',
+                      filter: 'blur(22px) brightness(0.85) saturate(1.1)'
                     }}
                     loading="lazy"
                   />
-                  <div
+                  {/* The whole photo, never cropped */}
+                  <img
+                    src={group.image}
+                    alt={group.title}
                     style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 100%)'
+                      position: 'relative',
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'contain',
+                      filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.25))'
                     }}
+                    loading="lazy"
                   />
 
                   {/* Top Badge */}
@@ -405,7 +454,7 @@ export default function ItemGroupsLanding({
                 </div>
 
                 {/* Card Content */}
-                <div className={isActive ? 'gada-fade-up' : ''} style={{ padding: 'clamp(20px, 2.6vw, 28px) clamp(20px, 3vw, 32px)', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                <div className={`gada-cat-body${isActive ? ' gada-fade-up' : ''}`} style={{ padding: 'clamp(20px, 2.6vw, 28px) clamp(20px, 3vw, 32px)', display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <h3
                     style={{
                       fontSize: 'clamp(21px, 2.4vw, 26px)',
@@ -474,7 +523,7 @@ export default function ItemGroupsLanding({
           })}
         </div>
 
-          {[{ dir: -1, Icon: ChevronLeft, side: 'left', label: 'Previous category' }, { dir: 1, Icon: ChevronRight, side: 'right', label: 'Next category' }].map(({ dir, Icon, side, label }) => {
+          {!STACKED && [{ dir: -1, Icon: ChevronLeft, side: 'left', label: 'Previous category' }, { dir: 1, Icon: ChevronRight, side: 'right', label: 'Next category' }].map(({ dir, Icon, side, label }) => {
             const disabled = dir < 0 ? activeSlide === 0 : activeSlide === ITEM_GROUPS.length - 1;
             return (
               <button
@@ -486,7 +535,7 @@ export default function ItemGroupsLanding({
                 disabled={disabled}
                 style={{
                   position: 'absolute',
-                  top: 'calc(6px + clamp(200px, 32vw, 380px) / 2)',
+                  top: 'calc(6px + clamp(220px, 38vw, 440px) / 2)',
                   [side]: 'max(6px, calc(9% - 23px))',
                   transform: 'translateY(-50%)',
                   width: '46px',
@@ -512,6 +561,7 @@ export default function ItemGroupsLanding({
         </div>
 
         {/* Dots: the active one fills up until the next card slides in */}
+        {!STACKED && (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
           {ITEM_GROUPS.map((group, idx) => {
             const isActive = activeSlide === idx;
@@ -552,6 +602,7 @@ export default function ItemGroupsLanding({
             );
           })}
         </div>
+        )}
         </div>
       </section>
 

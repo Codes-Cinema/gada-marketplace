@@ -11,22 +11,13 @@ const RIDE_APP = GADA_APPS.ride;
 // Riders and agents register only in the Gada Ride app. Wording follows the app's role descriptions.
 const APP_ONLY_BANNERS = [
   {
-    key: 'rider',
-    kicker: 'For riders',
-    title: 'Ride with Gada',
-    text: 'Pick up completed orders from vendors and agents and deliver them safely to customers. Register in the Gada Ride app.',
+    key: 'rider-agent',
+    kicker: 'For riders and market agents · one app',
+    title: 'Become a Gada rider or agent',
+    text: 'Riders and agents use the same app: Gada Ride. Riders pick up orders from vendors and agents and deliver them to customers. Agents take Market Run requests, buy the items at the market and hand them to a rider. Download Gada Ride to sign up. Agents also complete verification at our office.',
     Icon: Bike,
     background: '#047857',
     buttonColor: '#047857',
-  },
-  {
-    key: 'agent',
-    kicker: 'For market agents',
-    title: 'Become a Gada agent',
-    text: 'Receive Market Run requests, buy the items at the market and hand them to a rider for delivery. Register in the Gada Ride app, then complete your verification at our office.',
-    Icon: ShoppingBasket,
-    background: '#EA580C',
-    buttonColor: '#C2410C',
   },
   {
     key: 'market-run',
