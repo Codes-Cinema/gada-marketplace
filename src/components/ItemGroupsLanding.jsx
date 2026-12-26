@@ -1,5 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ArrowRight, Search, X, Sparkles, Package, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, Search, X, Sparkles, Star } from 'lucide-react';
+import RolesShowcase from './RolesShowcase';
 import { marketplaceApi } from '../api/marketplace';
 import { CATEGORY_STORE_TYPES, matchesType } from './CategoryStoresPage';
 
@@ -51,6 +52,19 @@ const ITEM_GROUPS = [
     image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1600&q=80',
     description: 'Stock your kitchen and home: cooking vegetable oils, rice, pasta, noodles, milk, breakfast cereals, toiletries, and household pantry staples.',
     tags: ['Cooking Vegetable Oil', 'Rice & Golden Penny Pasta', 'Indomie Noodles', 'Breakfast Cereals & Milk', 'Toiletries & Essentials']
+  },
+  {
+    id: 'send-package',
+    action: 'logistics',
+    title: 'Send a Package',
+    subtitle: 'Door-to-door delivery',
+    icon: '📦',
+    badge: 'Book a rider',
+    badgeColor: '#0B4FD8',
+    itemCount: 'Door-to-door delivery',
+    image: 'https://images.unsplash.com/photo-1607166452427-7e4477079cb9?auto=format&fit=crop&w=1200&q=80',
+    description: 'A Gada rider picks up your package and delivers it anywhere in your city. You see the price before you book and track the rider live.',
+    tags: ['Documents', 'Small Parcels', 'Gifts', 'Food & Groceries', 'Market Items']
   }
 ];
 
@@ -63,14 +77,11 @@ const SEARCH_KEYWORDS = {
   groceries: ['supermarket', 'grocery', 'groceries', 'provision', 'oil', 'vegetable oil', 'groundnut oil', 'pasta', 'spaghetti pack', 'noodles', 'indomie', 'milk', 'peak', 'cereal', 'cornflakes', 'oats', 'bread', 'sugar', 'salt', 'seasoning', 'maggi', 'knorr', 'tin tomato', 'beverage', 'milo', 'tea', 'coffee', 'juice', 'soft drink', 'water', 'biscuit', 'toiletries', 'soap', 'detergent', 'tissue', 'toothpaste', 'body cream', 'household', 'golden penny', 'rice bag', 'bag of rice']
 };
 
-// true: the categories sit under each other. false: the sliding carousel.
-const STACKED = true;
-
 const findSearchGroup = (term) => {
   const q = term.toLowerCase();
   let best = null;
   let bestScore = 0;
-  ITEM_GROUPS.forEach((group) => {
+  ITEM_GROUPS.filter((g) => !g.action).forEach((group) => {
     const words = [...(SEARCH_KEYWORDS[group.id] || []), group.title.toLowerCase(), ...group.tags.map((t) => t.toLowerCase())];
     // A word must start where the keyword starts: "drugs" matches "drug", "steak" does not match "tea"
     const score = words.reduce((sum, w) => {
@@ -224,16 +235,9 @@ export default function ItemGroupsLanding({
 }) {
   const [searchInput, setSearchInput] = useState(searchQuery || '');
   const [hoveredCard, setHoveredCard] = useState(null);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [inView, setInView] = useState(false);
-  const [revealed, setRevealed] = useState(false);
-  const trackRef = useRef(null);
-  const sectionRef = useRef(null);
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
     : false;
-  const AUTOPLAY_MS = 6000;
   const [storesByGroup, setStoresByGroup] = useState({});
   const [tick, setTick] = useState(0);
 
@@ -266,56 +270,6 @@ export default function ItemGroupsLanding({
     return () => clearInterval(t);
   }, [hasStores, reduceMotion]);
 
-  // Work out which card is centred while the visitor swipes or scrolls
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return undefined;
-    const onScroll = () => {
-      const mid = el.scrollLeft + el.clientWidth / 2;
-      let best = 0;
-      let bestDist = Infinity;
-      Array.from(el.children).forEach((child, i) => {
-        const d = Math.abs(child.offsetLeft + child.offsetWidth / 2 - mid);
-        if (d < bestDist) { bestDist = d; best = i; }
-      });
-      setActiveSlide(best);
-    };
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Fade the section in when it reaches the screen, and only autoplay while it is visible
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setRevealed(true);
-      return undefined;
-    }
-    const io = new IntersectionObserver(([entry]) => {
-      setInView(entry.isIntersecting);
-      if (entry.isIntersecting) setRevealed(true);
-    }, { threshold: 0.25 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const goToSlide = (idx) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const target = (idx + ITEM_GROUPS.length) % ITEM_GROUPS.length;
-    const child = el.children[target];
-    if (!child) return;
-    el.scrollTo({ left: child.offsetLeft - (el.clientWidth - child.offsetWidth) / 2, behavior: 'smooth' });
-  };
-
-  const autoplayOn = !STACKED && !reduceMotion && !paused && inView;
-
-  useEffect(() => {
-    if (!autoplayOn) return undefined;
-    const t = setTimeout(() => goToSlide(activeSlide + 1), AUTOPLAY_MS);
-    return () => clearTimeout(t);
-  }, [autoplayOn, activeSlide]);
-
   const handleSearchTrigger = (customTerm) => {
     const term = typeof customTerm === 'string' ? customTerm : searchInput;
     if (setSearchQuery) {
@@ -342,6 +296,10 @@ export default function ItemGroupsLanding({
   };
 
   const handleGroupClick = (group) => {
+    if (group.action === 'logistics') {
+      if (onOpenLogistics) onOpenLogistics();
+      return;
+    }
     if (onSelectGroup) {
       onSelectGroup(group);
     } else if (onOpenAuth) {
@@ -474,9 +432,8 @@ export default function ItemGroupsLanding({
           </div>
         </div>
 
-        <div ref={sectionRef} className={`gada-reveal${revealed ? ' is-in' : ''}`}>
         {/* Categories Preview Header */}
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
           <h2 style={{ fontSize: 'clamp(24px, 3.5vw, 32px)', fontWeight: '900', color: '#0F172A' }}>
             Food, Pharmacy, Local Market & Supermarket
           </h2>
@@ -485,70 +442,48 @@ export default function ItemGroupsLanding({
           </p>
         </div>
 
-        {/* The 4 Categories: one in front, the next one peeking in */}
+        {/* The Grid of 5 Categories */}
         <div
-          style={{ position: 'relative', margin: STACKED ? 0 : '0 -24px' }}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onTouchStart={() => setPaused(true)}
-          onTouchEnd={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-        >
-        <div
-          ref={trackRef}
-          className={STACKED ? 'gada-cat-stack' : 'gada-cat-track'}
-          style={STACKED ? {
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 'clamp(18px, 2.5vw, 28px)'
-          } : {
-            position: 'relative',
-            display: 'flex',
-            gap: 'clamp(10px, 2vw, 20px)',
-            overflowX: 'auto',
-            scrollSnapType: 'x mandatory',
-            padding: '6px 9% 26px'
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: '24px'
           }}
         >
           {ITEM_GROUPS.map((group, idx) => {
             const isHovered = hoveredCard === group.id;
-            const isActive = STACKED || activeSlide === idx;
 
             return (
               <div
                 key={group.id}
-                className={`gada-cat-card${STACKED && idx % 2 === 1 ? ' gada-cat-card--flip' : ''}`}
-                onClick={() => (isActive ? handleGroupClick(group) : goToSlide(idx))}
+                onClick={() => handleGroupClick(group)}
                 onMouseEnter={() => setHoveredCard(group.id)}
                 onMouseLeave={() => setHoveredCard(null)}
                 style={{
                   background: '#FFFFFF',
-                  borderRadius: '22px',
+                  borderRadius: '20px',
                   overflow: 'hidden',
-                  border: isHovered && isActive ? '1.5px solid #FF6B00' : '1.5px solid #E2E8F0',
-                  boxShadow: isActive ? '0 18px 40px rgba(15, 23, 42, 0.10)' : '0 4px 12px rgba(15, 23, 42, 0.04)',
+                  border: isHovered ? '1.5px solid #FF6B00' : '1.5px solid #E2E8F0',
+                  boxShadow: isHovered ? '0 16px 36px rgba(255, 107, 0, 0.15)' : '0 4px 14px rgba(0, 0, 0, 0.04)',
                   cursor: 'pointer',
-                  opacity: isActive ? 1 : 0.55,
-                  transform: isActive ? 'scale(1)' : 'scale(0.94)',
-                  transition: 'transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.6s ease, box-shadow 0.4s ease, border-color 0.25s ease',
+                  transform: isHovered ? 'translateY(-4px)' : 'translateY(0)',
+                  transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                   display: 'flex',
-                  flexDirection: 'column',
-                  flex: STACKED ? 'none' : '0 0 100%',
-                  scrollSnapAlign: 'center',
-                  scrollSnapStop: 'always'
+                  flexDirection: 'column'
                 }}
               >
-                {/* Image Cover Banner */}
-                <div className="gada-cat-media" style={{ position: 'relative', height: 'clamp(220px, 38vw, 440px)', width: '100%', overflow: 'hidden', background: '#0F172A' }}>
-                  <CategoryMedia group={group} stores={storesByGroup[group.id] || []} step={Math.floor((tick + idx) / ROTATE_SECONDS)} animate={isActive} />
+                {/* Image Cover Banner: the whole photo, rotating through the category's stores */}
+                <div style={{ position: 'relative', height: '170px', width: '100%', overflow: 'hidden', background: '#0F172A' }}>
+                  <div style={{ position: 'absolute', inset: 0, transform: isHovered ? 'scale(1.05)' : 'scale(1)', transition: 'transform 0.4s ease' }}>
+                    <CategoryMedia group={group} stores={storesByGroup[group.id] || []} step={Math.floor((tick + idx) / ROTATE_SECONDS)} animate />
+                  </div>
                 </div>
 
                 {/* Card Content */}
-                <div className={`gada-cat-body${isActive ? ' gada-fade-up' : ''}`} style={{ padding: 'clamp(20px, 2.6vw, 28px) clamp(20px, 3vw, 32px)', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                   <h3
                     style={{
-                      fontSize: 'clamp(21px, 2.4vw, 26px)',
+                      fontSize: '17px',
                       fontWeight: '800',
                       color: '#0F172A',
                       marginBottom: '8px',
@@ -560,23 +495,23 @@ export default function ItemGroupsLanding({
 
                   <p
                     style={{
-                      fontSize: 'clamp(14.5px, 1.4vw, 16px)',
+                      fontSize: '13px',
                       color: '#64748B',
-                      lineHeight: 1.55,
-                      maxWidth: '760px',
-                      marginBottom: '16px'
+                      lineHeight: 1.5,
+                      marginBottom: '16px',
+                      flex: 1
                     }}
                   >
                     {group.description}
                   </p>
 
                   {/* Sample items tags */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '16px' }}>
-                    {group.tags.slice(0, 3).map((tag, idx) => (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '18px' }}>
+                    {group.tags.slice(0, 3).map((tag, tagIdx) => (
                       <span
-                        key={idx}
+                        key={tagIdx}
                         style={{
-                          fontSize: '12.5px',
+                          fontSize: '11px',
                           fontWeight: '700',
                           background: '#F1F5F9',
                           color: '#334155',
@@ -590,7 +525,7 @@ export default function ItemGroupsLanding({
                     {group.tags.length > 3 && (
                       <span
                         style={{
-                          fontSize: '12.5px',
+                          fontSize: '11px',
                           fontWeight: '700',
                           background: '#FFF4EC',
                           color: '#FF6B00',
@@ -603,123 +538,15 @@ export default function ItemGroupsLanding({
                     )}
                   </div>
 
-                  <span className="gada-see-more" style={{ marginTop: 'auto', display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#FF6B00', fontWeight: '800', fontSize: '14.5px' }}>
-                    {group.id === 'market-run' ? 'See what is coming' : (storesByGroup[group.id]?.length ? `See all ${group.title.toLowerCase()} stores` : `See ${group.title.toLowerCase()} stores`)}
-                    <ArrowRight size={16} />
-                  </span>
-
                 </div>
               </div>
             );
           })}
         </div>
-
-          {!STACKED && [{ dir: -1, Icon: ChevronLeft, side: 'left', label: 'Previous category' }, { dir: 1, Icon: ChevronRight, side: 'right', label: 'Next category' }].map(({ dir, Icon, side, label }) => {
-            const disabled = dir < 0 ? activeSlide === 0 : activeSlide === ITEM_GROUPS.length - 1;
-            return (
-              <button
-                key={side}
-                type="button"
-                aria-label={label}
-                className="gada-cat-arrow"
-                onClick={() => goToSlide(activeSlide + dir)}
-                disabled={disabled}
-                style={{
-                  position: 'absolute',
-                  top: 'calc(6px + clamp(220px, 38vw, 440px) / 2)',
-                  [side]: 'max(6px, calc(9% - 23px))',
-                  transform: 'translateY(-50%)',
-                  width: '46px',
-                  height: '46px',
-                  borderRadius: '50%',
-                  border: 'none',
-                  background: 'rgba(255,255,255,0.95)',
-                  color: '#0F172A',
-                  boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: disabled ? 'default' : 'pointer',
-                  opacity: disabled ? 0 : 1,
-                  pointerEvents: disabled ? 'none' : 'auto',
-                  transition: 'opacity 0.25s ease, transform 0.2s ease'
-                }}
-              >
-                <Icon size={24} />
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Dots: the active one fills up until the next card slides in */}
-        {!STACKED && (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-          {ITEM_GROUPS.map((group, idx) => {
-            const isActive = activeSlide === idx;
-            return (
-              <button
-                key={group.id}
-                type="button"
-                aria-label={`Show ${group.title}`}
-                aria-current={isActive}
-                onClick={() => goToSlide(idx)}
-                style={{
-                  position: 'relative',
-                  overflow: 'hidden',
-                  width: isActive ? '36px' : '9px',
-                  height: '9px',
-                  borderRadius: '999px',
-                  border: 'none',
-                  padding: 0,
-                  background: isActive ? '#FED7AA' : '#CBD5E1',
-                  cursor: 'pointer',
-                  transition: 'width 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), background 0.3s ease'
-                }}
-              >
-                {isActive && (
-                  <span
-                    key={`fill-${activeSlide}`}
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      width: autoplayOn || reduceMotion ? undefined : '100%',
-                      background: '#FF6B00',
-                      borderRadius: '999px',
-                      animation: autoplayOn ? `gadaDotFill ${AUTOPLAY_MS}ms linear forwards` : 'none'
-                    }}
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-        )}
-        </div>
       </section>
 
-      {/* Send a package */}
-      {onOpenLogistics && (
-        <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '0 24px 56px' }}>
-          <button
-            type="button"
-            onClick={onOpenLogistics}
-            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', background: '#FFFFFF', border: '1.5px solid #E2E8F0', borderRadius: '20px', padding: '20px 24px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}
-          >
-            <span style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#FFF4EC', color: '#FF6B00', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <Package size={24} />
-            </span>
-            <span style={{ flex: '1 1 260px' }}>
-              <span style={{ display: 'block', fontSize: '18px', fontWeight: '800', color: '#0F172A' }}>Send a package</span>
-              <span style={{ display: 'block', fontSize: '14px', color: '#64748B', marginTop: '2px' }}>A Gada rider picks it up and delivers it anywhere in your city. You see the price before you book.</span>
-            </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#FF6B00', color: '#FFF', borderRadius: '12px', padding: '11px 18px', fontWeight: '700', fontSize: '14px' }}>
-              Book a rider <ArrowRight size={16} />
-            </span>
-          </button>
-        </section>
-      )}
-
+      {/* VENDOR, RIDER & STORE AGENT (same layout as the live reviews, real content) */}
+      <RolesShowcase onOpenPartnerRegistration={onOpenPartnerRegistration} />
     </div>
   );
 }
-

@@ -1159,44 +1159,11 @@ input, textarea, select {
 
 
 
-/* Homepage category carousel: swipe or use the arrows, no visible scrollbar */
-.gada-cat-track { scrollbar-width: none; -ms-overflow-style: none; }
-.gada-cat-track::-webkit-scrollbar { display: none; }
-@media (max-width: 640px) {
-  .gada-cat-arrow { width: 38px !important; height: 38px !important; }
-}
-
-/* Category carousel motion */
+/* Category card motion: slow photo zoom and the store label sliding in */
 @keyframes gadaKenBurns { from { transform: scale(1); } to { transform: scale(1.08); } }
 .gada-kenburns { animation: gadaKenBurns 9s ease-out forwards; }
-@keyframes gadaFadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.gada-fade-up > * { animation: gadaFadeUp 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-.gada-fade-up > *:nth-child(2) { animation-delay: 0.08s; }
-.gada-fade-up > *:nth-child(3) { animation-delay: 0.16s; }
-.gada-fade-up > *:nth-child(4) { animation-delay: 0.24s; }
-@keyframes gadaDotFill { from { width: 0; } to { width: 100%; } }
-.gada-reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1); }
-.gada-reveal.is-in { opacity: 1; transform: none; }
-.gada-see-more svg { transition: transform 0.25s ease; }
-.gada-cat-card:hover .gada-see-more svg { transform: translateX(4px); }
-.gada-cat-arrow:hover { transform: translateY(-50%) scale(1.08) !important; }
-@media (prefers-reduced-motion: reduce) {
-  .gada-kenburns, .gada-fade-up > * { animation: none !important; }
-  .gada-reveal { opacity: 1; transform: none; transition: none; }
-}
-
-/* Wider screens: photo on the left at its natural shape, text on the right */
-@media (min-width: 860px) {
-  .gada-cat-card { flex-direction: row !important; }
-  .gada-cat-media { width: 54% !important; height: auto !important; aspect-ratio: 4 / 3; flex-shrink: 0; }
-  .gada-cat-body { justify-content: center; padding: 36px 40px !important; }
-  .gada-cat-body .gada-see-more { margin-top: 8px !important; }
-  .gada-cat-arrow { top: 50% !important; }
-}
-@media (min-width: 860px) {
-  .gada-cat-card--flip { flex-direction: row-reverse !important; }
-}
-.gada-cat-stack .gada-cat-card:hover { transform: translateY(-3px) !important; box-shadow: 0 22px 44px rgba(15, 23, 42, 0.12) !important; }
 @keyframes gadaPillIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .gada-store-pill { animation: gadaPillIn 0.6s 0.2s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
-@media (prefers-reduced-motion: reduce) { .gada-store-pill { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .gada-kenburns, .gada-store-pill { animation: none !important; }
+}

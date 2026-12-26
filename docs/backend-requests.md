@@ -30,10 +30,10 @@ asks them to sign in and then opens.
 
 ## 2. Return 401 JSON, not 500, when a token is missing
 
-Calling the requests above without a token currently returns **HTTP 500** with
-an empty body when the request goes straight to `gadatechadmin.com` (through a
-proxy it returns `{"success":false,"message":"Unauthenticated."}`). It looks
-like the auth middleware tries to redirect to a `login` route that does not
-exist. Returning `401` with
+Calling the requests above without a token returns **HTTP 500** with an
+empty body whenever the request sends `Accept: application/json` (as the website
+and apps do). With `Accept: */*` the same request correctly returns `401`
+`{"success":false,"message":"Unauthenticated."}`. It looks like the auth
+middleware tries to redirect to a `login` route that does not exist. Returning `401` with
 `{"success":false,"message":"Unauthenticated."}` for API requests would make
 errors clear for the website and the apps.

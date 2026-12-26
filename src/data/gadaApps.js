@@ -4,6 +4,7 @@
 export const GADA_APPS = {
   marketplace: {
     name: 'Gada Marketplace',
+    icon: '/images/apps/gada-marketplace.png',
     for: 'For customers',
     text: 'Order food, medicine and groceries, and track your deliveries.',
     android: 'https://play.google.com/store/apps/details?id=com.gadaclient',
@@ -11,6 +12,7 @@ export const GADA_APPS = {
   },
   ride: {
     name: 'Gada Ride',
+    icon: '/images/apps/gada-ride.png',
     for: 'For riders and agents. Register only in this app.',
     text: 'Riders and agents register only in this app, not on the website.',
     android: 'https://play.google.com/store/apps/details?id=com.gadamobilepilot',
@@ -18,6 +20,7 @@ export const GADA_APPS = {
   },
   vendor: {
     name: 'Gada Vendor',
+    icon: '/images/apps/gada-vendor.png',
     for: 'For stores',
     text: 'Manage your store, menu and orders from your phone.',
     android: 'https://play.google.com/store/apps/details?id=com.gadatech.vendor',
