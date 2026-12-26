@@ -243,7 +243,7 @@ export const LEGAL_DOCUMENTS = {
       {
         heading: '6. Photo credits',
         paragraphs: [
-          'The photos on our homepage come from Wikimedia Commons and are used under the Creative Commons Attribution-ShareAlike 4.0 licence (CC BY-SA 4.0): Jollof rice and dodo by Skarfmacaronne; A well arranged medicine store by HarunaSylvester; Mushin Market in Lagos by Omoeko Media; Shoprite fruits section by Bukky658; Going home after purchase by Ei\'eke. We cropped and resized them.',
+          'The Food, Pharmacy, Local Market and Supermarket photos on our homepage come from Wikimedia Commons and are used under the Creative Commons Attribution-ShareAlike 4.0 licence (CC BY-SA 4.0): Jollof rice and dodo by Skarfmacaronne; Pharmacy ikeja lagos by FrankvEck; Mushin Market in Lagos by Omoeko Media; Shoprite, Ilorin 3 by Jamie Tubers. We cropped and resized them.',
         ],
       },
       { heading: '7. Contact us', lines: contactLines },

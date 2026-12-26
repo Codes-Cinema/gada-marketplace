@@ -48,6 +48,7 @@ const ITEM_GROUPS = [
     badgeColor: '#16A34A',
     itemCount: 'Supermarket Provisions',
     image: '/images/categories/supermarket.jpg',
+    imagePosition: 'center 80%',
     description: 'Rice, oil, noodles, milk, toiletries and other provisions from supermarkets near you.',
     tags: ['Cooking Vegetable Oil', 'Rice & Golden Penny Pasta', 'Indomie Noodles', 'Breakfast Cereals & Milk', 'Toiletries & Essentials']
   },
@@ -55,7 +56,7 @@ const ITEM_GROUPS = [
     id: 'package',
     title: 'Send a Package',
     badge: null,
-    image: '/images/categories/package.jpg',
+    image: 'https://images.unsplash.com/photo-1607166452427-7e4477079cb9?auto=format&fit=crop&w=800&q=80',
     description: 'A Gada rider picks it up and delivers it anywhere in your city. You see the price before you book.',
     action: 'Book a rider →'
   }
@@ -246,6 +247,7 @@ export default function ItemGroupsLanding({
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
+                      objectPosition: group.imagePosition || 'center',
                       display: 'block'
                     }}
                     loading="lazy"
