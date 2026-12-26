@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 
 import { GADA_APPS } from '../data/gadaApps';
+import { StoreLinks } from './StoreIcons';
 
 // Same layout as the footer on the live site, with the corrected details:
 // real links for all three apps, riders and agents sign up only in Gada Ride,
@@ -39,7 +40,6 @@ const SOCIALS = [
   },
 ];
 
-const smallLink = { color: '#CBD5E1', textDecoration: 'underline', textUnderlineOffset: '3px' };
 
 export default function Footer({
   onOpenLegal,
@@ -218,11 +218,6 @@ export default function Footer({
                   <img src={GADA_APPS.ride.icon} alt="" style={{ width: '18px', height: '18px', borderRadius: '5px' }} />
                   <span>Become a Rider or Store Agent</span>
                 </div>
-                <div style={{ fontSize: '12px', color: '#94A3B8', margin: '4px 0 0 23px', lineHeight: 1.5 }}>
-                  Sign up only in the Gada Ride app:{' '}
-                  <a href={GADA_APPS.ride.android} target="_blank" rel="noopener noreferrer" style={smallLink}>Google Play</a>{' · '}
-                  <a href={GADA_APPS.ride.ios} target="_blank" rel="noopener noreferrer" style={smallLink}>App Store</a>
-                </div>
               </li>
 
               <li>
@@ -322,77 +317,19 @@ export default function Footer({
               Order on the go and track your rider in real time with the Gada Marketplace app.
             </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {/* Google Play Button */}
-              <a
-                href={GADA_APPS.marketplace.android}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  background: 'rgba(255,255,255,0.08)',
-                  border: '1px solid rgba(255,255,255,0.15)',
-                  borderRadius: '14px',
-                  padding: '7px 14px',
-                  color: '#FFF',
-                  textDecoration: 'none',
-                  transition: 'background 0.2s'
-                }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
-              >
-                <svg width="24" height="24" viewBox="0 0 512 512" fill="currentColor"><path d="M47.2 24.2C37.5 34.6 32 50.1 32 69.8v372.4c0 19.7 5.5 35.2 15.2 45.6l2.3 2.2L258 281.5V230.5L49.5 22l-2.3 2.2z" /><path d="M331.4 354.9l-73.4-73.4v-51L331.4 157l3.8 2.2 87.2 49.5c24.9 14.1 24.9 37.3 0 51.5l-87.2 49.5-3.8 5.2z" opacity="0.75" /><path d="M258 281.5L49.5 490c13.7 14.6 36.3 16.3 62.4 1.5l219.5-124.6-73.4-85.4z" opacity="0.6" /><path d="M258 230.5l73.4-85.4L111.9 20.5C85.8 5.7 63.2 7.4 49.5 22L258 230.5z" opacity="0.9" /></svg>
-                <div>
-                  <div style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94A3B8', fontWeight: '700' }}>GET IT ON</div>
-                  <div style={{ fontSize: '15px', fontWeight: '800', lineHeight: '1.2' }}>Google Play</div>
-                </div>
-              </a>
-
-              {/* Apple App Store Button */}
-              <a
-                href={GADA_APPS.marketplace.ios}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  background: 'rgba(255,255,255,0.08)',
-                  border: '1px solid rgba(255,255,255,0.15)',
-                  borderRadius: '14px',
-                  padding: '7px 14px',
-                  color: '#FFF',
-                  textDecoration: 'none',
-                  transition: 'background 0.2s'
-                }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
-              >
-                <svg width="26" height="26" viewBox="0 0 170 170" fill="currentColor">
-                  <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.04-7.67-7.81-11.96-14.34-6.3-9.59-11.28-20.73-14.93-33.42-3.66-12.7-5.49-24.81-5.49-36.33 0-14.36 3.65-26.24 10.96-35.65 7.31-9.41 16.56-14.19 27.75-14.35 5.37 0 11.22 1.45 17.54 4.36 6.32 2.91 10.27 4.37 11.85 4.37 1.34 0 5.46-1.48 12.35-4.44 6.89-2.97 12.59-4.27 17.1-3.92 12.65.65 22.84 5.36 30.56 14.15-11.05 6.74-16.45 16.03-16.2 27.86.25 9.25 3.78 17.16 10.59 23.74 6.81 6.58 14.99 10.36 24.54 11.35-2.22 6.54-4.88 13.06-7.98 19.57zM119.22 31.84c0-7.39 2.68-14.36 8.04-20.91 5.36-6.55 12.01-10.53 19.95-11.93.44 1.3.66 2.5.66 3.6 0 7.39-2.73 14.44-8.19 21.14-5.46 6.7-12.27 10.63-20.46 11.78z" />
-                </svg>
-                <div>
-                  <div style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94A3B8', fontWeight: '700' }}>Download on the</div>
-                  <div style={{ fontSize: '15px', fontWeight: '800', lineHeight: '1.2' }}>App Store</div>
-                </div>
-              </a>
-            </div>
+            <StoreLinks app={GADA_APPS.marketplace} size={46} iconSize={22} gap="10px" border="1px solid #FFFFFF" hoverBackground="#E2E8F0" />
 
             {/* The other two Gada apps */}
-            <div style={{ fontSize: '12px', color: '#94A3B8', lineHeight: 1.7, marginTop: '16px' }}>
-              <div>
-                <img src={GADA_APPS.ride.icon} alt="" style={{ width: '16px', height: '16px', borderRadius: '4px', verticalAlign: '-3px', marginRight: '6px' }} />
-                <strong style={{ color: '#FFF' }}>Gada Ride</strong> (riders and agents):{' '}
-                <a href={GADA_APPS.ride.android} target="_blank" rel="noopener noreferrer" style={smallLink}>Google Play</a>{' · '}
-                <a href={GADA_APPS.ride.ios} target="_blank" rel="noopener noreferrer" style={smallLink}>App Store</a>
+            <div style={{ fontSize: '12px', color: '#94A3B8', marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+                <img src={GADA_APPS.ride.icon} alt="" style={{ width: '16px', height: '16px', borderRadius: '4px', marginRight: '2px' }} />
+                <strong style={{ color: '#FFF' }}>Gada Ride</strong> (riders and agents)
+                <span style={{ marginLeft: 'auto' }}><StoreLinks app={GADA_APPS.ride} size={26} iconSize={13} gap="5px" border="1px solid #FFFFFF" hoverBackground="#E2E8F0" /></span>
               </div>
-              <div>
-                <img src={GADA_APPS.vendor.icon} alt="" style={{ width: '16px', height: '16px', borderRadius: '4px', verticalAlign: '-3px', marginRight: '6px' }} />
-                <strong style={{ color: '#FFF' }}>Gada Vendor</strong> (stores):{' '}
-                <a href={GADA_APPS.vendor.android} target="_blank" rel="noopener noreferrer" style={smallLink}>Google Play</a>{' · '}
-                <a href={GADA_APPS.vendor.ios} target="_blank" rel="noopener noreferrer" style={smallLink}>App Store</a>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+                <img src={GADA_APPS.vendor.icon} alt="" style={{ width: '16px', height: '16px', borderRadius: '4px', marginRight: '2px' }} />
+                <strong style={{ color: '#FFF' }}>Gada Vendor</strong> (stores)
+                <span style={{ marginLeft: 'auto' }}><StoreLinks app={GADA_APPS.vendor} size={26} iconSize={13} gap="5px" border="1px solid #FFFFFF" hoverBackground="#E2E8F0" /></span>
               </div>
             </div>
           </div>

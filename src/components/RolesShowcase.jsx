@@ -1,6 +1,7 @@
 import React from 'react';
 import { Store, Bike, ShieldCheck, Tag, BadgeCheck, ArrowRight } from 'lucide-react';
 import { GADA_APPS } from '../data/gadaApps';
+import { StoreLinks } from './StoreIcons';
 
 /**
  * Same layout as the live site's three review cards, but with plain facts about
@@ -252,10 +253,7 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
                       Register as a Vendor <ArrowRight size={13} />
                     </button>
                   ) : (
-                    <span style={{ display: 'inline-flex', gap: '6px' }}>
-                      <a href={GADA_APPS.ride.android} target="_blank" rel="noopener noreferrer" style={storeLink('#0B4FD8')}>Google Play</a>
-                      <a href={GADA_APPS.ride.ios} target="_blank" rel="noopener noreferrer" style={storeLink('#0B4FD8')}>App Store</a>
-                    </span>
+                    <StoreLinks app={GADA_APPS.ride} />
                   )}
                 </div>
               </div>
