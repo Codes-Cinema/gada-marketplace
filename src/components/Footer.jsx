@@ -49,7 +49,7 @@ export default function Footer({
   return (
     <footer
       style={{
-        background: 'linear-gradient(180deg, #0B132B 0%, #070B19 100%)',
+        background: '#0B132B',
         color: '#E2E8F0',
         paddingTop: '36px',
         paddingBottom: '20px',
@@ -62,8 +62,8 @@ export default function Footer({
         {/* Top Partner CTA Banner */}
         <div
           style={{
-            background: 'linear-gradient(135deg, rgba(11,79,216,0.3) 0%, rgba(255,107,0,0.2) 100%)',
-            border: '1px solid rgba(255,255,255,0.12)',
+            background: 'rgba(255,255,255,0.04)',
+            border: '1px solid rgba(255,255,255,0.10)',
             borderRadius: '24px',
             padding: '22px 32px',
             marginBottom: '32px',
@@ -71,8 +71,7 @@ export default function Footer({
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '24px',
-            boxShadow: '0 12px 36px rgba(0,0,0,0.3)'
+            gap: '24px'
           }}
         >
           <div>
@@ -107,7 +106,6 @@ export default function Footer({
                 alignItems: 'center',
                 gap: '8px',
                 cursor: 'pointer',
-                boxShadow: '0 4px 16px rgba(11,79,216,0.4)',
                 transition: 'all 0.2s'
               }}
             >
@@ -138,7 +136,7 @@ export default function Footer({
             {/* Contact details */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Phone size={16} color="#FF6B00" style={{ flexShrink: 0 }} />
+                <Phone size={16} color="#94A3B8" style={{ flexShrink: 0 }} />
                 <span>
                   <strong style={{ color: '#FFF' }}>Phone:</strong>{' '}
                   <a href="tel:09072688238" style={{ color: '#E2E8F0', textDecoration: 'none' }}>0907 268 8238</a>
@@ -146,7 +144,7 @@ export default function Footer({
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Mail size={16} color="#60A5FA" style={{ flexShrink: 0 }} />
+                <Mail size={16} color="#94A3B8" style={{ flexShrink: 0 }} />
                 <span>
                   <strong style={{ color: '#FFF' }}>Email:</strong>{' '}
                   <a href="mailto:support@gadatechadmin.com" style={{ color: '#E2E8F0', textDecoration: 'none' }}>support@gadatechadmin.com</a>
@@ -154,14 +152,14 @@ export default function Footer({
               </div>
 
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <MapPin size={16} color="#10B981" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <MapPin size={16} color="#94A3B8" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>
                   <strong style={{ color: '#FFF' }}>Office:</strong> 202 Festac Town, Lagos State, Nigeria
                 </span>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <MessageCircle size={16} color="#22C55E" style={{ flexShrink: 0 }} />
+                <MessageCircle size={16} color="#94A3B8" style={{ flexShrink: 0 }} />
                 <span>
                   <strong style={{ color: '#FFF' }}>WhatsApp:</strong> <a href="https://wa.me/2349072688238" target="_blank" rel="noopener noreferrer" style={{ color: '#E2E8F0', textDecoration: 'none' }}>0907 268 8238</a>
                 </span>
@@ -207,7 +205,7 @@ export default function Footer({
                 <button
                   onClick={() => onOpenPartnerRegistration('vendor')}
                   style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', textAlign: 'left', transition: 'color 0.15s' }}
-                  onMouseEnter={e => e.currentTarget.style.color = '#FFA000'}
+                  onMouseEnter={e => e.currentTarget.style.color = '#FFF'}
                   onMouseLeave={e => e.currentTarget.style.color = '#CBD5E1'}
                 >
                   <img src={GADA_APPS.vendor.icon} alt="" style={{ width: '18px', height: '18px', borderRadius: '5px' }} />
@@ -229,9 +227,9 @@ export default function Footer({
 
               <li>
                 <div style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <ShoppingBasket size={15} color="#FBBF24" />
+                  <ShoppingBasket size={15} color="#94A3B8" />
                   <span>Market Run</span>
-                  <span style={{ fontSize: '10px', fontWeight: '800', color: '#0B132B', background: '#FBBF24', padding: '1px 7px', borderRadius: '999px', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '10px', fontWeight: '800', color: '#FFFFFF', background: '#FF6B00', padding: '1px 7px', borderRadius: '999px', textTransform: 'uppercase' }}>
                     Coming soon
                   </span>
                 </div>
@@ -303,7 +301,7 @@ export default function Footer({
                   onMouseEnter={e => e.currentTarget.style.color = '#FFF'}
                   onMouseLeave={e => e.currentTarget.style.color = '#CBD5E1'}
                 >
-                  <ShieldCheck size={15} color="#10B981" />
+                  <ShieldCheck size={15} color="#94A3B8" />
                   <span>Compliance & Company Info</span>
                 </button>
               </li>
@@ -345,12 +343,7 @@ export default function Footer({
                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
                 onMouseLeave={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
               >
-                <svg width="26" height="26" viewBox="0 0 512 512" fill="none">
-                  <path d="M47.2 24.2C37.5 34.6 32 50.1 32 69.8v372.4c0 19.7 5.5 35.2 15.2 45.6l2.3 2.2L258 281.5V230.5L49.5 22l-2.3 2.2z" fill="#00E676" />
-                  <path d="M331.4 354.9l-73.4-73.4v-51L331.4 157l3.8 2.2 87.2 49.5c24.9 14.1 24.9 37.3 0 51.5l-87.2 49.5-3.8 5.2z" fill="#FFD600" />
-                  <path d="M258 281.5L49.5 490c13.7 14.6 36.3 16.3 62.4 1.5l219.5-124.6-73.4-85.4z" fill="#FF3D00" />
-                  <path d="M258 230.5l73.4-85.4L111.9 20.5C85.8 5.7 63.2 7.4 49.5 22L258 230.5z" fill="#00B0FF" />
-                </svg>
+                <svg width="24" height="24" viewBox="0 0 512 512" fill="currentColor"><path d="M47.2 24.2C37.5 34.6 32 50.1 32 69.8v372.4c0 19.7 5.5 35.2 15.2 45.6l2.3 2.2L258 281.5V230.5L49.5 22l-2.3 2.2z" /><path d="M331.4 354.9l-73.4-73.4v-51L331.4 157l3.8 2.2 87.2 49.5c24.9 14.1 24.9 37.3 0 51.5l-87.2 49.5-3.8 5.2z" opacity="0.75" /><path d="M258 281.5L49.5 490c13.7 14.6 36.3 16.3 62.4 1.5l219.5-124.6-73.4-85.4z" opacity="0.6" /><path d="M258 230.5l73.4-85.4L111.9 20.5C85.8 5.7 63.2 7.4 49.5 22L258 230.5z" opacity="0.9" /></svg>
                 <div>
                   <div style={{ fontSize: '10px', textTransform: 'uppercase', color: '#94A3B8', fontWeight: '700' }}>GET IT ON</div>
                   <div style={{ fontSize: '15px', fontWeight: '800', lineHeight: '1.2' }}>Google Play</div>

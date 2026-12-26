@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { ShoppingBag, MapPin, LogOut, Package, ChevronDown, LogIn, Wallet, Settings } from 'lucide-react';
 
 const PROFILE_MENU = [
-  { tab: 'orders', label: 'My Orders', Icon: Package, color: '#3B82F6' },
+  { tab: 'orders', label: 'My Orders', Icon: Package, color: '#0B4FD8' },
   { tab: 'wallet', label: 'Wallet', Icon: Wallet, color: '#FF6B00' },
-  { tab: 'addresses', label: 'Delivery Addresses', Icon: MapPin, color: '#10B981' },
+  { tab: 'addresses', label: 'Delivery Addresses', Icon: MapPin, color: '#0B4FD8' },
   { tab: 'settings', label: 'Account Info', Icon: Settings, color: '#64748B' },
 ];
 
@@ -48,7 +48,7 @@ export default function Navbar({
             title="Change delivery location"
             style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
           >
-            <MapPin size={16} color={currentLocation?.isGPS ? '#16A34A' : '#0B4FD8'} />
+            <MapPin size={16} color="#0B4FD8" />
             <span className="location-name" style={{ fontWeight: '700', color: '#0F172A', maxWidth: '170px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {currentLocation?.isGPS ? (currentLocation?.shortName || currentLocation?.name) : (currentLocation?.name || 'Locating Area...')}
             </span>

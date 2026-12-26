@@ -42,10 +42,11 @@ const ROLES = [
   },
 ];
 
+const BASE = { borderColor: '#E2E8F0', bgBadge: '#FFF4EC', textBadge: '#FF6B00', accentColor: '#FF6B00' };
 const THEMES = {
-  vendor: { Icon: Store, borderColor: '#FED7AA', bgBadge: '#FFF4EC', textBadge: '#EA580C', accentColor: '#FF6B00' },
-  rider: { Icon: Bike, borderColor: '#A7F3D0', bgBadge: '#ECFDF5', textBadge: '#047857', accentColor: '#059669' },
-  agent: { Icon: ShieldCheck, borderColor: '#BFDBFE', bgBadge: '#EFF6FF', textBadge: '#1D4ED8', accentColor: '#0B4FD8' },
+  vendor: { ...BASE, Icon: Store },
+  rider: { ...BASE, Icon: Bike },
+  agent: { ...BASE, Icon: ShieldCheck },
 };
 
 const storeLink = (color) => ({
@@ -65,7 +66,7 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
     <section
       style={{
         width: '100%',
-        background: 'linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)',
+        background: '#FFFFFF',
         borderTop: '1px solid #E2E8F0',
         borderBottom: '1px solid #E2E8F0',
         padding: '48px clamp(16px, 3vw, 48px) 40px',
@@ -86,7 +87,7 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
               margin: '0 0 10px 0'
             }}
           >
-            Join Gada as a <span style={{ color: '#FF6B00' }}>Vendor</span>, <span style={{ color: '#059669' }}>Rider</span> or <span style={{ color: '#0B4FD8' }}>Store Agent</span>
+            Join Gada as a <span style={{ color: '#FF6B00' }}>Vendor, Rider or Store Agent</span>
           </h2>
 
           <p
@@ -123,7 +124,7 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
                   borderRadius: '24px',
                   border: `1.5px solid ${theme.borderColor}`,
                   padding: '24px',
-                  boxShadow: '0 6px 20px rgba(0,0,0,0.03)',
+                  boxShadow: 'none',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -131,12 +132,12 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
                   transition: 'transform 0.2s ease, box-shadow 0.2s ease'
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-3px)';
-                  e.currentTarget.style.boxShadow = '0 12px 30px rgba(0,0,0,0.07)';
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = '0 8px 20px rgba(15,23,42,0.06)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 6px 20px rgba(0,0,0,0.03)';
+                  e.currentTarget.style.boxShadow = 'none';
                 }}
               >
                 {/* Card top: role badge and key fact */}
@@ -164,7 +165,7 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
                       style={{
                         fontSize: '11px',
                         fontWeight: '800',
-                        color: theme.accentColor,
+                        color: '#475569',
                         background: '#F8FAFC',
                         padding: '3px 8px',
                         borderRadius: '8px',
@@ -212,7 +213,7 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
                     <img
                       src={role.appIcon}
                       alt={role.appIconAlt || 'Gada Ride app icon'}
-                      style={{ width: '46px', height: '46px', borderRadius: '12px', flexShrink: 0, boxShadow: '0 4px 12px rgba(0,0,0,0.12)' }}
+                      style={{ width: '46px', height: '46px', borderRadius: '12px', flexShrink: 0 }}
                     />
                   ) : (
                   <span
@@ -246,14 +247,14 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
                     <button
                       type="button"
                       onClick={onOpenPartnerRegistration}
-                      style={{ ...storeLink(theme.textBadge), cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                      style={{ ...storeLink('#0B4FD8'), cursor: 'pointer', fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                     >
                       Register as a Vendor <ArrowRight size={13} />
                     </button>
                   ) : (
                     <span style={{ display: 'inline-flex', gap: '6px' }}>
-                      <a href={GADA_APPS.ride.android} target="_blank" rel="noopener noreferrer" style={storeLink(theme.textBadge)}>Google Play</a>
-                      <a href={GADA_APPS.ride.ios} target="_blank" rel="noopener noreferrer" style={storeLink(theme.textBadge)}>App Store</a>
+                      <a href={GADA_APPS.ride.android} target="_blank" rel="noopener noreferrer" style={storeLink('#0B4FD8')}>Google Play</a>
+                      <a href={GADA_APPS.ride.ios} target="_blank" rel="noopener noreferrer" style={storeLink('#0B4FD8')}>App Store</a>
                     </span>
                   )}
                 </div>

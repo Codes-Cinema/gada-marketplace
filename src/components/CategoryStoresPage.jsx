@@ -107,11 +107,11 @@ export default function CategoryStoresPage({ groupId, currentUser, currentLocati
                 onClick={() => onOpenStore(v)}
                 style={{ textAlign: 'left', background: '#FFF', border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden', cursor: 'pointer', padding: 0, fontFamily: 'inherit', display: 'flex', flexDirection: 'column' }}
               >
-                <div style={{ position: 'relative', height: '120px', width: '100%', background: 'linear-gradient(135deg, #1E293B 0%, #334155 100%)' }}>
+                <div style={{ position: 'relative', height: '120px', width: '100%', background: '#1E293B' }}>
                   {v.banner && (
                     <img src={v.banner} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                   )}
-                  <span style={{ position: 'absolute', top: '10px', right: '10px', background: v.isOpen ? '#DCFCE7' : '#F1F5F9', color: v.isOpen ? '#166534' : '#475569', fontSize: '11px', fontWeight: '700', padding: '3px 8px', borderRadius: '6px' }}>
+                  <span style={{ position: 'absolute', top: '10px', right: '10px', background: v.isOpen ? '#EEF3FD' : '#F1F5F9', color: v.isOpen ? '#0B4FD8' : '#475569', fontSize: '11px', fontWeight: '700', padding: '3px 8px', borderRadius: '6px' }}>
                     {v.isOpen ? 'Open' : 'Closed'}
                   </span>
                 </div>

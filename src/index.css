@@ -121,14 +121,14 @@ input, textarea, select {
 .brand-icon {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, var(--primary-orange), #FF8E53);
+  background: var(--primary-orange);
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #FFF;
   font-size: 20px;
-  box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
+  box-shadow: none;
 }
 
 .brand-badge {
@@ -296,7 +296,7 @@ input, textarea, select {
   background: var(--primary-orange);
   border-color: var(--primary-orange);
   color: #FFF;
-  box-shadow: 0 4px 12px rgba(255, 107, 0, 0.25);
+  box-shadow: none;
 }
 
 /* Page Main Body - Full Screen */
@@ -749,7 +749,7 @@ input, textarea, select {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: 0 4px 14px rgba(255, 107, 0, 0.3);
+  box-shadow: none;
   transition: var(--transition-fast);
 }
 

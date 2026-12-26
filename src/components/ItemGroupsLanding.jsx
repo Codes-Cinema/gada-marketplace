@@ -23,7 +23,7 @@ const ITEM_GROUPS = [
     subtitle: 'Medications, Wellness & Care',
     icon: '💊',
     badge: 'Health & Care',
-    badgeColor: '#0284C7',
+    badgeColor: '#0B4FD8',
     itemCount: 'Medicines & Wellness',
     image: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=1600&q=80',
     description: 'Pharmacy essentials: pain relief, cough syrups, multivitamins, first-aid care, wellness products, and baby diapers and wipes.',
@@ -35,7 +35,7 @@ const ITEM_GROUPS = [
     subtitle: 'Fresh Farm Produce & Tubers',
     icon: '🛍️',
     badge: 'Coming Soon',
-    badgeColor: '#FF6B00',
+    badgeColor: '#475569',
     itemCount: 'Coming soon',
     image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=80',
     description: 'Fresh groceries sourced directly from local open-air farm markets: fresh tomatoes, habanero peppers, yam tubers, smoked fish, and local spices.',
@@ -47,7 +47,7 @@ const ITEM_GROUPS = [
     subtitle: 'Groceries, Household Provisions & Pantry',
     icon: '🛒',
     badge: 'Daily Groceries',
-    badgeColor: '#16A34A',
+    badgeColor: '#FF6B00',
     itemCount: 'Supermarket Provisions',
     image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1600&q=80',
     description: 'Stock your kitchen and home: cooking vegetable oils, rice, pasta, noodles, milk, breakfast cereals, toiletries, and household pantry staples.',
@@ -130,14 +130,14 @@ function PhotoFill({ src, alt, animate }) {
         alt=""
         aria-hidden="true"
         className={animate ? 'gada-kenburns' : ''}
-        style={{ position: 'absolute', inset: '-24px', width: 'calc(100% + 48px)', height: 'calc(100% + 48px)', objectFit: 'cover', filter: 'blur(22px) brightness(0.85) saturate(1.1)' }}
+        style={{ position: 'absolute', inset: '-24px', width: 'calc(100% + 48px)', height: 'calc(100% + 48px)', objectFit: 'cover', filter: 'blur(22px) brightness(0.9)' }}
         loading="lazy"
       />
       {/* The whole photo, never cropped */}
       <img
         src={src}
         alt={alt}
-        style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 10px 24px rgba(0,0,0,0.25))' }}
+        style={{ position: 'relative', width: '100%', height: '100%', objectFit: 'contain' }}
         loading="lazy"
       />
     </>
@@ -175,7 +175,7 @@ function CategoryMedia({ group, stores, step, animate }) {
                   <>
                     <PhotoFill src={group.image} alt="" animate={false} />
                     <div style={{ position: 'absolute', inset: 0, background: 'rgba(15, 23, 42, 0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <div style={{ width: 'clamp(84px, 11vw, 120px)', height: 'clamp(84px, 11vw, 120px)', borderRadius: '50%', background: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', boxShadow: '0 12px 30px rgba(0,0,0,0.3)', fontSize: '40px', fontWeight: '900', color: group.badgeColor }}>
+                      <div style={{ width: 'clamp(84px, 11vw, 120px)', height: 'clamp(84px, 11vw, 120px)', borderRadius: '50%', background: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', fontSize: '40px', fontWeight: '900', color: group.badgeColor }}>
                         {store.logo
                           ? <img src={store.logo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
                           : (store.name || '?').trim().charAt(0).toUpperCase()}
@@ -189,11 +189,11 @@ function CategoryMedia({ group, stores, step, animate }) {
                   )}
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{store.name}</span>
                   {store.rating > 0 && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#FDE68A' }}>
-                      <Star size={12} fill="#FDE68A" /> {store.rating.toFixed(1)}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#FFFFFF' }}>
+                      <Star size={12} fill="#FF6B00" color="#FF6B00" /> {store.rating.toFixed(1)}
                     </span>
                   )}
-                  <span style={{ fontSize: '11px', padding: '2px 7px', borderRadius: '999px', background: store.isOpen ? '#16A34A' : '#64748B' }}>
+                  <span style={{ fontSize: '11px', padding: '2px 7px', borderRadius: '999px', background: store.isOpen ? '#0B4FD8' : '#64748B' }}>
                     {store.isOpen ? 'Open' : 'Closed'}
                   </span>
                 </div>
@@ -213,7 +213,7 @@ function CategoryMedia({ group, stores, step, animate }) {
       )}
 
       {/* Top Badge */}
-      <div style={{ position: 'absolute', top: '12px', left: '12px', background: group.badgeColor, color: '#FFF', fontSize: '11px', fontWeight: '800', padding: '4px 10px', borderRadius: '999px', boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }}>
+      <div style={{ position: 'absolute', top: '12px', left: '12px', background: group.badgeColor, color: '#FFF', fontSize: '11px', fontWeight: '800', padding: '4px 10px', borderRadius: '999px' }}>
         {group.badge}
       </div>
     </>
@@ -322,10 +322,9 @@ export default function ItemGroupsLanding({
               position: 'relative',
               display: 'flex',
               alignItems: 'center',
-              boxShadow: '0 12px 36px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04)',
               borderRadius: '9999px',
               background: '#FFFFFF',
-              border: '2px solid #E2E8F0',
+              border: '1.5px solid #E2E8F0',
               padding: '6px 8px 6px 20px',
               transition: 'border-color 0.2s, box-shadow 0.2s'
             }}
@@ -368,7 +367,7 @@ export default function ItemGroupsLanding({
             <button
               type="submit"
               style={{
-                background: 'linear-gradient(135deg, #FF6B00 0%, #FF8533 100%)',
+                background: '#FF6B00',
                 color: '#FFFFFF',
                 border: 'none',
                 borderRadius: '9999px',
@@ -379,7 +378,6 @@ export default function ItemGroupsLanding({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                boxShadow: '0 4px 14px rgba(255, 107, 0, 0.35)',
                 flexShrink: 0,
                 transition: 'transform 0.15s ease'
               }}
@@ -464,9 +462,9 @@ export default function ItemGroupsLanding({
                   borderRadius: '20px',
                   overflow: 'hidden',
                   border: isHovered ? '1.5px solid #FF6B00' : '1.5px solid #E2E8F0',
-                  boxShadow: isHovered ? '0 16px 36px rgba(255, 107, 0, 0.15)' : '0 4px 14px rgba(0, 0, 0, 0.04)',
+                  boxShadow: isHovered ? '0 8px 20px rgba(15, 23, 42, 0.08)' : 'none',
                   cursor: 'pointer',
-                  transform: isHovered ? 'translateY(-4px)' : 'translateY(0)',
+                  transform: isHovered ? 'translateY(-2px)' : 'translateY(0)',
                   transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                   display: 'flex',
                   flexDirection: 'column'
