@@ -53,7 +53,7 @@ export default function CategoryStoresPage({ groupId, currentUser, currentLocati
 
   return (
     <div style={{ width: '100%', minHeight: '70vh', background: '#F8FAFC' }}>
-      <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '28px 24px 60px' }}>
+      <section style={{ width: '100%', padding: '28px clamp(16px, 3vw, 48px) 60px' }}>
         <button
           type="button"
           onClick={onBack}

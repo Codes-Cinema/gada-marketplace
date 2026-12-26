@@ -310,7 +310,7 @@ export default function ItemGroupsLanding({
   return (
     <div style={{ width: '100%', minHeight: '100vh', background: '#F8FAFC' }}>
       {/* GROUPS / TYPES OF ITEMS SECTION */}
-      <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '40px 24px 60px' }}>
+      <section style={{ width: '100%', padding: '40px clamp(16px, 3vw, 48px) 60px' }}>
         {/* HERO SEARCH BAR ON TOP OF CATEGORIES PREVIEW */}
         <div style={{ maxWidth: '780px', margin: '56px auto 40px' }}>
           <form
@@ -473,7 +473,7 @@ export default function ItemGroupsLanding({
                 }}
               >
                 {/* Image Cover Banner: the whole photo, rotating through the category's stores */}
-                <div style={{ position: 'relative', height: '170px', width: '100%', overflow: 'hidden', background: '#0F172A' }}>
+                <div style={{ position: 'relative', height: '212px', width: '100%', overflow: 'hidden', background: '#0F172A' }}>
                   <div style={{ position: 'absolute', inset: 0, transform: isHovered ? 'scale(1.05)' : 'scale(1)', transition: 'transform 0.4s ease' }}>
                     <CategoryMedia group={group} stores={storesByGroup[group.id] || []} step={Math.floor((tick + idx) / ROTATE_SECONDS)} animate />
                   </div>

@@ -68,12 +68,12 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
         background: 'linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)',
         borderTop: '1px solid #E2E8F0',
         borderBottom: '1px solid #E2E8F0',
-        padding: '48px 20px 56px',
+        padding: '48px clamp(16px, 3vw, 48px) 56px',
         position: 'relative',
         overflow: 'hidden'
       }}
     >
-      <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+      <div style={{ width: '100%' }}>
         {/* Headline */}
         <div style={{ textAlign: 'center', maxWidth: '840px', margin: '0 auto 36px' }}>
           <h2

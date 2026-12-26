@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Phone, Mail, MapPin, ShieldCheck, Store,
+  Phone, Mail, MapPin, ShieldCheck, Store, ShoppingBasket,
   MessageCircle, FileText, Lock, Globe, SlidersHorizontal
 } from 'lucide-react';
 
@@ -28,7 +28,7 @@ export default function Footer({
         width: '100%'
       }}
     >
-      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 32px' }}>
+      <div style={{ width: '100%', padding: '0 clamp(16px, 3vw, 48px)' }}>
         {/* Top Partner CTA Banner */}
         <div
           style={{
@@ -167,6 +167,19 @@ export default function Footer({
                   Sign up only in the Gada Ride app:{' '}
                   <a href={GADA_APPS.ride.android} target="_blank" rel="noopener noreferrer" style={smallLink}>Google Play</a>{' · '}
                   <a href={GADA_APPS.ride.ios} target="_blank" rel="noopener noreferrer" style={smallLink}>App Store</a>
+                </div>
+              </li>
+
+              <li>
+                <div style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <ShoppingBasket size={15} color="#FBBF24" />
+                  <span>Market Run</span>
+                  <span style={{ fontSize: '10px', fontWeight: '800', color: '#0B132B', background: '#FBBF24', padding: '1px 7px', borderRadius: '999px', textTransform: 'uppercase' }}>
+                    Coming soon
+                  </span>
+                </div>
+                <div style={{ fontSize: '12px', color: '#94A3B8', margin: '4px 0 0 23px', lineHeight: 1.5 }}>
+                  Send us your market list. A Gada store agent buys the items at the market and a rider brings them to your door.
                 </div>
               </li>
             </ul>

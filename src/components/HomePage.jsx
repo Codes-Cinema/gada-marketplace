@@ -150,7 +150,7 @@ export default function HomePage({
         </div>
       </div>
 
-      <div className="main-content" style={{ maxWidth: '1400px', margin: '0 auto', padding: '24px 32px' }}>
+      <div className="main-content" style={{ width: '100%', padding: '24px clamp(16px, 3vw, 48px)' }}>
         {/* Promotional Hero Banners */}
         <div className="banners-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', marginBottom: '32px' }}>
           {PROMO_BANNERS.map(b => (
