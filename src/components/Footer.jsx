@@ -9,6 +9,36 @@ import { GADA_APPS } from '../data/gadaApps';
 // Same layout as the footer on the live site, with the corrected details:
 // real links for all three apps, riders and agents sign up only in Gada Ride,
 // no certification badges.
+// Gada's own social accounts (checked 26 December 2026). The Facebook page
+// facebook.com/ourgadaride is left out: it says "This content isn't available".
+const IG_SVG = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+  </svg>
+);
+const SOCIALS = [
+  { label: '@gadamarketplace_', title: 'Gada Marketplace on Instagram', platform: 'Instagram', href: 'https://www.instagram.com/gadamarketplace_/', icon: IG_SVG },
+  { label: '@gada.ride', title: 'Gada Ride on Instagram', platform: 'Instagram', href: 'https://www.instagram.com/gada.ride/', icon: IG_SVG },
+  {
+    label: '@gada.ride', title: 'Gada Ride on TikTok', platform: 'TikTok', href: 'https://www.tiktok.com/@gada.ride',
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.4 7.4 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z" />
+      </svg>
+    )
+  },
+  {
+    label: '@Gadaride', title: 'Gada Ride on X', platform: 'X', href: 'https://x.com/Gadaride',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
+    )
+  },
+];
+
 const smallLink = { color: '#CBD5E1', textDecoration: 'underline', textUnderlineOffset: '3px' };
 
 export default function Footer({
@@ -21,8 +51,8 @@ export default function Footer({
       style={{
         background: 'linear-gradient(180deg, #0B132B 0%, #070B19 100%)',
         color: '#E2E8F0',
-        paddingTop: '64px',
-        paddingBottom: '32px',
+        paddingTop: '36px',
+        paddingBottom: '20px',
         marginTop: 'auto',
         borderTop: '1px solid rgba(255,255,255,0.08)',
         width: '100%'
@@ -35,8 +65,8 @@ export default function Footer({
             background: 'linear-gradient(135deg, rgba(11,79,216,0.3) 0%, rgba(255,107,0,0.2) 100%)',
             border: '1px solid rgba(255,255,255,0.12)',
             borderRadius: '24px',
-            padding: '28px 36px',
-            marginBottom: '56px',
+            padding: '22px 32px',
+            marginBottom: '32px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -91,14 +121,14 @@ export default function Footer({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: '40px',
-            marginBottom: '48px'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+            gap: '28px',
+            marginBottom: '24px'
           }}
         >
           {/* Column 1: Brand & Contact Info */}
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Contact us
             </h4>
             <p style={{ fontSize: '13px', color: '#94A3B8', lineHeight: '1.6', marginBottom: '20px' }}>
@@ -140,9 +170,36 @@ export default function Footer({
 
           </div>
 
-          {/* Column 2: Partners & Ecosystem */}
+          {/* Column 2: Follow us */}
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              Follow us
+            </h4>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px' }}>
+              {SOCIALS.map((sm) => (
+                <li key={sm.title}>
+                  <a
+                    href={sm.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={sm.title}
+                    aria-label={sm.title}
+                    style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', transition: 'color 0.15s' }}
+                    onMouseEnter={e => e.currentTarget.style.color = '#FFF'}
+                    onMouseLeave={e => e.currentTarget.style.color = '#CBD5E1'}
+                  >
+                    <span style={{ width: '15px', display: 'inline-flex', justifyContent: 'center', color: '#94A3B8' }}>{sm.icon}</span>
+                    <span>{sm.label}</span>
+                    <span style={{ fontSize: '11px', color: '#64748B' }}>{sm.platform}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Partners & Ecosystem */}
+          <div>
+            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Partners & Ecosystem
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '13px' }}>
@@ -187,7 +244,7 @@ export default function Footer({
 
           {/* Column 3: Legal, Trust & Policies */}
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Legal & Compliance
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px' }}>
@@ -256,7 +313,7 @@ export default function Footer({
 
           {/* Column 4: App Stores & Mobile Download */}
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '14px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Experience On Mobile
             </h4>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
@@ -267,7 +324,7 @@ export default function Footer({
               Order on the go and track your rider in real time with the Gada Marketplace app.
             </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {/* Google Play Button */}
               <a
                 href={GADA_APPS.marketplace.android}
@@ -280,7 +337,7 @@ export default function Footer({
                   background: 'rgba(255,255,255,0.08)',
                   border: '1px solid rgba(255,255,255,0.15)',
                   borderRadius: '14px',
-                  padding: '10px 16px',
+                  padding: '7px 14px',
                   color: '#FFF',
                   textDecoration: 'none',
                   transition: 'background 0.2s'
@@ -312,7 +369,7 @@ export default function Footer({
                   background: 'rgba(255,255,255,0.08)',
                   border: '1px solid rgba(255,255,255,0.15)',
                   borderRadius: '14px',
-                  padding: '10px 16px',
+                  padding: '7px 14px',
                   color: '#FFF',
                   textDecoration: 'none',
                   transition: 'background 0.2s'
@@ -352,7 +409,7 @@ export default function Footer({
         <div
           style={{
             borderTop: '1px solid rgba(255,255,255,0.08)',
-            paddingTop: '24px',
+            paddingTop: '16px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -367,6 +424,7 @@ export default function Footer({
             <span style={{ margin: '0 8px' }}>•</span>
             Registered RC: 7357388
           </div>
+
         </div>
       </div>
     </footer>

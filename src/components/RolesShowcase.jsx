@@ -68,7 +68,7 @@ export default function RolesShowcase({ onOpenPartnerRegistration }) {
         background: 'linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%)',
         borderTop: '1px solid #E2E8F0',
         borderBottom: '1px solid #E2E8F0',
-        padding: '48px clamp(16px, 3vw, 48px) 56px',
+        padding: '48px clamp(16px, 3vw, 48px) 40px',
         position: 'relative',
         overflow: 'hidden'
       }}
