@@ -42,18 +42,15 @@ export default function Footer({
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <span style={{ fontSize: '11px', background: '#FF6B00', color: '#FFF', fontWeight: '800', padding: '2px 8px', borderRadius: '10px', textTransform: 'uppercase' }}>
-                Join The Network
-              </span>
               <span style={{ fontSize: '12px', color: '#CBD5E1', fontWeight: '600' }}>
-                Grow your business with Gada Logistics
+                For businesses
               </span>
             </div>
             <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#FFF' }}>
-              Are you a Food Vendor or Store Owner?
+              Sell on Gada
             </h3>
             <p style={{ fontSize: '13px', color: '#94A3B8', marginTop: '4px' }}>
-              List your catalog on display for free or manage order dispatches from assigned local market hubs.
+              Own a restaurant, pharmacy or shop? List your items for free and we'll handle delivery.
             </p>
           </div>
 
@@ -94,7 +91,7 @@ export default function Footer({
           {/* Column 1: Brand & Contact Info */}
           <div>
             <p style={{ fontSize: '13px', color: '#94A3B8', lineHeight: '1.6', marginBottom: '20px' }}>
-              Hyperlocal marketplace and on-demand delivery logistics connecting local restaurants, supermarkets, and farm markets directly to customer doorsteps with live location precision.
+              Gada Marketplace delivers food, medicine and groceries from local stores in Nigeria.
             </p>
 
             {/* Contact details */}
@@ -102,15 +99,15 @@ export default function Footer({
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Phone size={16} color="#FF6B00" style={{ flexShrink: 0 }} />
                 <span>
-                  <strong style={{ color: '#FFF' }}>Hotline:</strong>{' '}
-                  <a href="tel:09072688238" style={{ color: '#E2E8F0', textDecoration: 'none' }}>09072688238</a>
+                  <strong style={{ color: '#FFF' }}>Phone:</strong>{' '}
+                  <a href="tel:09072688238" style={{ color: '#E2E8F0', textDecoration: 'none' }}>0907 268 8238</a>
                 </span>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Mail size={16} color="#60A5FA" style={{ flexShrink: 0 }} />
                 <span>
-                  <strong style={{ color: '#FFF' }}>Support:</strong>{' '}
+                  <strong style={{ color: '#FFF' }}>Email:</strong>{' '}
                   <a href="mailto:support@gadatechadmin.com" style={{ color: '#E2E8F0', textDecoration: 'none' }}>support@gadatechadmin.com</a>
                 </span>
               </div>
@@ -118,91 +115,24 @@ export default function Footer({
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                 <MapPin size={16} color="#10B981" style={{ flexShrink: 0, marginTop: '2px' }} />
                 <span>
-                  <strong style={{ color: '#FFF' }}>HQ:</strong> 202 Festac Town, Lagos State, Nigeria
+                  <strong style={{ color: '#FFF' }}>Office:</strong> 202 Festac Town, Lagos State, Nigeria
                 </span>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Clock size={16} color="#FBBF24" style={{ flexShrink: 0 }} />
+                <MessageCircle size={16} color="#22C55E" style={{ flexShrink: 0 }} />
                 <span>
-                  <strong style={{ color: '#FFF' }}>Hours:</strong> 24/7 Operations & Store Agent Dispatch
+                  <strong style={{ color: '#FFF' }}>WhatsApp:</strong> <a href="https://wa.me/2349072688238" target="_blank" rel="noopener noreferrer" style={{ color: '#E2E8F0', textDecoration: 'none' }}>0907 268 8238</a>
                 </span>
               </div>
             </div>
 
-            {/* Social Media Links */}
-            <div style={{ marginTop: '24px' }}>
-              <span style={{ fontSize: '11px', fontWeight: '800', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Follow Our Communities
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255,255,255,0.08)', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-                  title="Instagram @gadamarketplace"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                  </svg>
-                </a>
-
-                <a
-                  href="https://x.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255,255,255,0.08)', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-                  title="X (Twitter) @gadamarketplace"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                  </svg>
-                </a>
-
-                <a
-                  href="https://facebook.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255,255,255,0.08)', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-                  title="Facebook Gada Marketplace"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                  </svg>
-                </a>
-
-                <a
-                  href="https://linkedin.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(255,255,255,0.08)', color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-                  title="LinkedIn Gadatech Integrated Synergy Ltd"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
-                  </svg>
-                </a>
-
-                <a
-                  href="https://wa.me/2349072688238"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(37,211,102,0.2)', color: '#25D366', border: '1px solid #25D366', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-                  title="Chat on WhatsApp (09072688238)"
-                >
-                  <MessageCircle size={18} />
-                </a>
-              </div>
-            </div>
           </div>
 
           {/* Column 2: Partners & Ecosystem */}
           <div>
             <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Partners & Ecosystem
+              Work with us
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px' }}>
               <li>
@@ -237,7 +167,7 @@ export default function Footer({
                   style={{ color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', textAlign: 'left' }}
                 >
                   <Sparkles size={15} color="#FBBF24" />
-                  <span>Market Run Personal Shopper (Coming soon)</span>
+                  <span>Market Run (coming soon)</span>
                 </button>
               </li>
 
@@ -248,7 +178,7 @@ export default function Footer({
           {/* Column 3: Legal, Trust & Policies */}
           <div>
             <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Legal & Compliance
+              Legal
             </h4>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px' }}>
               <li>
@@ -300,7 +230,7 @@ export default function Footer({
                     fontWeight: '700'
                   }}
                 >
-                  <span>⚙️ Configure Cookies</span>
+                  <span>Cookie settings</span>
                 </button>
               </li>
 
@@ -322,10 +252,10 @@ export default function Footer({
           {/* Column 4: App Stores & Mobile Download */}
           <div>
             <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#FFF', marginBottom: '18px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Experience On Mobile
+              Get the app
             </h4>
             <p style={{ fontSize: '13px', color: '#94A3B8', lineHeight: '1.5', marginBottom: '16px' }}>
-              Order meals on the go and track riders in real time with our native mobile apps.
+              Order and track your deliveries from your phone.
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

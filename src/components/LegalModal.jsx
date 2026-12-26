@@ -78,7 +78,6 @@ export default function LegalModal({ isOpen, onClose, initialDocument = 'terms' 
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <img src="/gada-marketplace-logo-white-text.png" alt="Gada Marketplace" style={{ height: '24px', objectFit: 'contain' }} />
             <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.15)', padding: '2px 8px', borderRadius: '8px', fontWeight: '800' }}>
               {documents.find((d) => d.id === activeDoc)?.title || 'Legal'}
             </span>

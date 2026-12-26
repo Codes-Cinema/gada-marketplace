@@ -198,19 +198,6 @@ export default function TestimonialsShowcase() {
                     borderTop: '1px solid #F1F5F9'
                   }}
                 >
-                  <img
-                    src={t.image}
-                    alt={t.name}
-                    style={{
-                      width: '46px',
-                      height: '46px',
-                      borderRadius: '50%',
-                      objectFit: 'cover',
-                      border: `2px solid ${theme.accentColor}`,
-                      flexShrink: 0
-                    }}
-                  />
-
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <h4

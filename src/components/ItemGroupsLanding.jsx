@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Lock, ArrowRight, Search, X, Sparkles } from 'lucide-react';
-import TestimonialsShowcase from './testimonials/TestimonialsShowcase';
+import { Search, X } from 'lucide-react';
+import HowItWorks from './HowItWorks';
 
 const ITEM_GROUPS = [
   {
@@ -12,7 +12,7 @@ const ITEM_GROUPS = [
     badgeColor: '#FF6B00',
     itemCount: 'Buka Dishes & Fast Bites',
     image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
-    description: 'Steaming hot amala and abula, smoky firewood party jollof, fried rice, pounded yam, spicy grilled chicken, suya, shawarma, and fresh snacks.',
+    description: 'Jollof, amala, pounded yam, suya, shawarma and more from restaurants and bukas near you.',
     tags: ['Party Jollof Rice', 'Amala & Abula', 'Pounded Yam', 'Grilled Chicken & Suya', 'Chicken Shawarma']
   },
   {
@@ -24,7 +24,7 @@ const ITEM_GROUPS = [
     badgeColor: '#0284C7',
     itemCount: 'Medicines & Wellness',
     image: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=800&q=80',
-    description: 'Licensed pharmacy essentials: pain relief, cough syrups, multivitamins, first-aid care, wellness products, and baby diapers and wipes.',
+    description: 'Everyday medicines, vitamins, first aid and baby care from pharmacies around you.',
     tags: ['Pain Relief & Cold Care', 'Vitamin C & Multivitamins', 'First Aid Supplies', 'Baby Diapers & Wipes', 'Wellness Essentials']
   },
   {
@@ -36,7 +36,7 @@ const ITEM_GROUPS = [
     badgeColor: '#FF6B00',
     itemCount: 'Coming soon',
     image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80',
-    description: 'Fresh groceries sourced directly from local open-air farm markets: fresh tomatoes, habanero peppers, yam tubers, smoked fish, and local spices.',
+    description: 'Tomatoes, pepper, yam, fish and other market items, bought for you and brought home.',
     tags: ['Fresh Tomatoes & Peppers', 'Yam Tubers', 'Smoked Fish & Meat', 'Local Cooking Spices', 'Palm Oil & Grains']
   },
   {
@@ -48,7 +48,7 @@ const ITEM_GROUPS = [
     badgeColor: '#16A34A',
     itemCount: 'Supermarket Provisions',
     image: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=800&q=80',
-    description: 'Stock your kitchen and home: cooking vegetable oils, rice, pasta, noodles, milk, breakfast cereals, toiletries, and household pantry staples.',
+    description: 'Rice, oil, noodles, milk, toiletries and other provisions from supermarkets near you.',
     tags: ['Cooking Vegetable Oil', 'Rice & Golden Penny Pasta', 'Indomie Noodles', 'Breakfast Cereals & Milk', 'Toiletries & Essentials']
   }
 ];
@@ -74,8 +74,8 @@ export default function ItemGroupsLanding({
       onOpenAuth(
         'register',
         term.trim()
-          ? `Sign up with Google or Email to search for "${term.trim()}" and order from local merchants! 🚀`
-          : 'Sign up with Google or Email to search items, compare hub prices, and order! 🚀'
+          ? `Sign up to search for "${term.trim()}" and see who sells it near you.`
+          : 'Sign up to search and order from stores near you.'
       );
     }
   };
@@ -84,7 +84,7 @@ export default function ItemGroupsLanding({
     if (onSelectGroup) {
       onSelectGroup(group);
     } else if (onOpenAuth) {
-      onOpenAuth('register', `Sign up with Google or Email to unlock menus, prices, and items in ${group.title}! 🚀`);
+      onOpenAuth('register', `Sign up to see ${group.title.toLowerCase()} stores near you.`);
     }
   };
 
@@ -92,8 +92,14 @@ export default function ItemGroupsLanding({
     <div style={{ width: '100%', minHeight: '100vh', background: '#F8FAFC' }}>
       {/* GROUPS / TYPES OF ITEMS SECTION */}
       <section style={{ maxWidth: '1240px', margin: '0 auto', padding: '40px 24px 60px' }}>
-        {/* HERO SEARCH BAR ON TOP OF CATEGORIES PREVIEW */}
-        <div style={{ maxWidth: '780px', margin: '56px auto 40px' }}>
+        {/* Hero: headline and search */}
+        <div style={{ maxWidth: '780px', margin: '32px auto 48px' }}>
+          <h1 style={{ fontSize: 'clamp(28px, 4.5vw, 42px)', fontWeight: '800', color: '#0F172A', lineHeight: 1.15, letterSpacing: '-0.5px', textAlign: 'center', margin: '0 0 10px' }}>
+            Food, medicine and groceries from shops near you
+          </h1>
+          <p style={{ fontSize: '16px', color: '#64748B', textAlign: 'center', margin: '0 0 28px' }}>
+            Order from local restaurants, pharmacies and supermarkets, and a Gada rider brings it to your door.
+          </p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -103,10 +109,10 @@ export default function ItemGroupsLanding({
               position: 'relative',
               display: 'flex',
               alignItems: 'center',
-              boxShadow: '0 12px 36px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04)',
-              borderRadius: '9999px',
+              boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
+              borderRadius: '14px',
               background: '#FFFFFF',
-              border: '2px solid #E2E8F0',
+              border: '1px solid #CBD5E1',
               padding: '6px 8px 6px 20px',
               transition: 'border-color 0.2s, box-shadow 0.2s'
             }}
@@ -116,7 +122,7 @@ export default function ItemGroupsLanding({
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search food, pharmacy, local market produce & supermarkets..."
+              placeholder="What do you need today?"
               style={{
                 flex: 1,
                 border: 'none',
@@ -149,24 +155,22 @@ export default function ItemGroupsLanding({
             <button
               type="submit"
               style={{
-                background: 'linear-gradient(135deg, #FF6B00 0%, #FF8533 100%)',
+                background: '#FF6B00',
                 color: '#FFFFFF',
                 border: 'none',
-                borderRadius: '9999px',
-                padding: '12px 26px',
+                borderRadius: '10px',
+                padding: '11px 24px',
                 fontSize: '14px',
-                fontWeight: '800',
+                fontWeight: '700',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                boxShadow: '0 4px 14px rgba(255, 107, 0, 0.35)',
                 flexShrink: 0,
                 transition: 'transform 0.15s ease'
               }}
             >
               <span>Search</span>
-              <ArrowRight size={16} />
             </button>
           </form>
 
@@ -183,10 +187,7 @@ export default function ItemGroupsLanding({
               color: '#64748B'
             }}
           >
-            <span style={{ fontWeight: '800', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <Sparkles size={14} color="#FF6B00" />
-              <span>Trending:</span>
-            </span>
+            <span style={{ fontWeight: '600', color: '#64748B' }}>Popular:</span>
             {['Party Jollof Rice', 'Amala & Abula', 'Paracetamol', 'Fresh Tomatoes', 'Grilled Chicken', 'Bread'].map((tag) => (
               <button
                 key={tag}
@@ -213,26 +214,13 @@ export default function ItemGroupsLanding({
           </div>
         </div>
 
-        {/* Categories Preview Header */}
-        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-          <div
-            style={{
-              display: 'inline-block',
-              color: '#FF6B00',
-              fontWeight: '800',
-              fontSize: '12px',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              marginBottom: '6px'
-            }}
-          >
-            CATEGORIES PREVIEW
-          </div>
-          <h2 style={{ fontSize: 'clamp(24px, 3.5vw, 32px)', fontWeight: '900', color: '#0F172A' }}>
-            Food, Pharmacy, Local Market & Supermarket
+        {/* Section header */}
+        <div style={{ marginBottom: '20px' }}>
+          <h2 style={{ fontSize: 'clamp(20px, 3vw, 24px)', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+            What you can order
           </h2>
-          <p style={{ fontSize: '14px', color: '#64748B', maxWidth: '620px', margin: '8px auto 0' }}>
-            Click on any category below to sign up with Google or Email and immediately unlock items, menus, and fast courier delivery to your doorstep.
+          <p style={{ fontSize: '14px', color: '#64748B', margin: '4px 0 0' }}>
+            Pick a category and sign up with your phone number to see stores near you.
           </p>
         </div>
 
@@ -255,19 +243,18 @@ export default function ItemGroupsLanding({
                 onMouseLeave={() => setHoveredCard(null)}
                 style={{
                   background: '#FFFFFF',
-                  borderRadius: '20px',
+                  borderRadius: '14px',
                   overflow: 'hidden',
-                  border: isHovered ? '1.5px solid #FF6B00' : '1.5px solid #E2E8F0',
-                  boxShadow: isHovered ? '0 16px 36px rgba(255, 107, 0, 0.15)' : '0 4px 14px rgba(0, 0, 0, 0.04)',
+                  border: '1px solid #E2E8F0',
+                  boxShadow: isHovered ? '0 6px 18px rgba(15, 23, 42, 0.08)' : 'none',
                   cursor: 'pointer',
-                  transform: isHovered ? 'translateY(-4px)' : 'translateY(0)',
-                  transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                  transition: 'box-shadow 0.2s ease',
                   display: 'flex',
                   flexDirection: 'column'
                 }}
               >
                 {/* Image Cover Banner */}
-                <div style={{ position: 'relative', height: '170px', width: '100%', overflow: 'hidden' }}>
+                <div style={{ position: 'relative', height: '150px', width: '100%', overflow: 'hidden' }}>
                   <img
                     src={group.image}
                     alt={group.title}
@@ -275,79 +262,27 @@ export default function ItemGroupsLanding({
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
-                      transform: isHovered ? 'scale(1.05)' : 'scale(1)',
-                      transition: 'transform 0.4s ease'
+                      display: 'block'
                     }}
                     loading="lazy"
                   />
-                  <div
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.65) 100%)'
-                    }}
-                  />
-
-                  {/* Top Badge */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '12px',
-                      left: '12px',
-                      background: group.badgeColor,
-                      color: '#FFF',
-                      fontSize: '11px',
-                      fontWeight: '800',
-                      padding: '4px 10px',
-                      borderRadius: '999px',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
-                    }}
-                  >
-                    {group.badge}
-                  </div>
-
-                  {/* Items Count Pill */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: '12px',
-                      left: '12px',
-                      background: 'rgba(15, 23, 42, 0.85)',
-                      backdropFilter: 'blur(6px)',
-                      color: '#FFF',
-                      fontSize: '12px',
-                      fontWeight: '800',
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px'
-                    }}
-                  >
-                    <span>{group.icon}</span>
-                    <span>{group.itemCount}</span>
-                  </div>
-
-                  {/* Locked Overlay Icon */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: '12px',
-                      right: '12px',
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '50%',
-                      background: 'rgba(255, 255, 255, 0.9)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: isHovered ? '#FF6B00' : '#475569',
-                      boxShadow: '0 4px 10px rgba(0,0,0,0.15)',
-                      transition: 'all 0.2s ease'
-                    }}
-                  >
-                    <Lock size={15} />
-                  </div>
+                  {group.badge === 'Coming Soon' && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '12px',
+                        left: '12px',
+                        background: '#FFFFFF',
+                        color: '#0F172A',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        padding: '4px 10px',
+                        borderRadius: '6px'
+                      }}
+                    >
+                      Coming soon
+                    </div>
+                  )}
                 </div>
 
                 {/* Card Content */}
@@ -369,45 +304,16 @@ export default function ItemGroupsLanding({
                       fontSize: '13px',
                       color: '#64748B',
                       lineHeight: 1.5,
-                      marginBottom: '16px',
+                      marginBottom: '12px',
                       flex: 1
                     }}
                   >
                     {group.description}
                   </p>
 
-                  {/* Sample items tags */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '18px' }}>
-                    {group.tags.slice(0, 3).map((tag, idx) => (
-                      <span
-                        key={idx}
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: '700',
-                          background: '#F1F5F9',
-                          color: '#334155',
-                          padding: '3px 8px',
-                          borderRadius: '6px'
-                        }}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {group.tags.length > 3 && (
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: '700',
-                          background: '#FFF4EC',
-                          color: '#FF6B00',
-                          padding: '3px 8px',
-                          borderRadius: '6px'
-                        }}
-                      >
-                        +{group.tags.length - 3} more
-                      </span>
-                    )}
-                  </div>
+                  <span style={{ fontSize: '13px', fontWeight: '700', color: '#FF6B00' }}>
+                    {group.badge === 'Coming Soon' ? 'Coming soon' : 'Browse stores →'}
+                  </span>
 
                 </div>
               </div>
@@ -416,11 +322,7 @@ export default function ItemGroupsLanding({
         </div>
       </section>
 
-      {/* VENDOR & RIDER TESTIMONIALS */}
-      <TestimonialsShowcase
-        onOpenAuth={onOpenAuth}
-        onOpenPartnerRegistration={onOpenPartnerRegistration}
-      />
+      <HowItWorks />
     </div>
   );
 }
