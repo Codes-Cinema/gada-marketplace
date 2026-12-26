@@ -152,13 +152,10 @@ export default function App() {
         }
       } else if (hash.startsWith('orders-')) {
         const orderId = hash.replace('orders-', '');
-        orderApi.getOrderById(orderId).then(ord => {
-          if (ord) {
-            setCurrentOrder(ord);
-            setActiveTab('track-order');
-            document.title = `Track Order #${orderId} | Gada Marketplace`;
-          }
-        });
+        // The track page loads the live order itself from its id.
+        setCurrentOrder({ id: orderId });
+        setActiveTab('track-order');
+        document.title = `Track Order #${orderId} | Gada Marketplace`;
       } else if (hash === 'market-run') {
         setActiveTab('market-run');
         document.title = 'Market Run Errand Service | Gada Marketplace';
